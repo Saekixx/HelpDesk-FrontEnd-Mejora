@@ -23,7 +23,6 @@ interface SoftwareBovedaModalProps {
   onAssignEquipment: (softwareId: number | string, data: any) => Promise<void>;
   onReleaseEquipment: (idAssignment: number | string) => Promise<void>;
   isSubmitting?: boolean;
-  // Nuevas props inyectadas desde SoftwarePage
   areas: SelectOption<number>[];
   equipos: SelectOption<number>[];
   setSelectedSucursalId: (id: number | null) => void;
@@ -46,14 +45,12 @@ export const SoftwareBovedaModal = ({
     isOpen ? (softwareId ?? undefined) : undefined,
   );
 
-  // Estados locales para los sub-modales internos
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [assignmentToRelease, setAssignmentToRelease] = useState<{
     id: number | string;
     name: string;
   } | null>(null);
 
-  // Estados del formulario de asignación
   const [selectedAreaFilter, setSelectedAreaFilter] = useState<string>("");
   const [formAssign, setFormAssign] = useState({
     id_equipo: "",
@@ -67,7 +64,6 @@ export const SoftwareBovedaModal = ({
   if (!isOpen) return null;
 
   const handleOpenAssignModal = () => {
-    // Forzamos el id_sucursal directamente desde la respuesta de la bóveda al abrir el sub-modal
     if (boveda?.id_sucursal) {
       setSelectedSucursalId(Number(boveda.id_sucursal));
     }
@@ -76,7 +72,7 @@ export const SoftwareBovedaModal = ({
     setFormAssign({
       id_equipo: "",
       correo_asociado: "",
-      licencia_especifica: "",
+      licencia_especifica: boveda?.licencia_master_key || "",
       password_enc: "",
       fecha_instalacion: new Date().toISOString().split("T")[0],
       observaciones: "",
@@ -84,7 +80,6 @@ export const SoftwareBovedaModal = ({
     setIsAssignOpen(true);
   };
 
-  // Al cambiar de área en el select, actualizamos el ID del área en el padre para que cargue los equipos
   const handleAreaChange = (areaId: string) => {
     setSelectedAreaFilter(areaId);
     const numId = areaId ? Number(areaId) : null;
@@ -109,6 +104,7 @@ export const SoftwareBovedaModal = ({
       await onAssignEquipment(softwareId, {
         ...formAssign,
         id_equipo: Number(formAssign.id_equipo),
+        licencia_especifica: formAssign.licencia_especifica.trim() || undefined,
       });
       toast.success("Equipo asignado exitosamente a la bóveda");
       setIsAssignOpen(false);
@@ -286,7 +282,9 @@ export const SoftwareBovedaModal = ({
                               </td>
                               <td className="p-3.5">
                                 <span className="font-mono text-slate-800 bg-slate-100 px-2 py-1 rounded-md text-[11px]">
-                                  {item.licencia_especifica || "••••••••"}
+                                  {item.licencia_especifica ||
+                                    boveda?.licencia_master_key ||
+                                    "••••••••"}
                                 </span>
                               </td>
                               <td className="p-3.5 text-slate-500 max-w-[180px] truncate">
@@ -424,12 +422,36 @@ export const SoftwareBovedaModal = ({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-slate-700">
-                  Licencia Específica / Clave de Asiento
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-bold text-slate-700">
+                    Licencia Específica / Clave de Asiento{" "}
+                    <span className="text-slate-400 font-normal">
+                      (Opcional)
+                    </span>
+                  </Label>
+                  {boveda?.licencia_master_key &&
+                    formAssign.licencia_especifica !==
+                      boveda.licencia_master_key && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormAssign((prev) => ({
+                            ...prev,
+                            licencia_especifica:
+                              boveda.licencia_master_key || "",
+                          }))
+                        }
+                        className="text-[11px] font-bold text-[#ff5722] hover:underline cursor-pointer"
+                      >
+                        Usar Master Key
+                      </button>
+                    )}
+                </div>
                 <Input
                   type="text"
-                  placeholder="XXXXX-KEY-1234"
+                  placeholder={
+                    boveda?.licencia_master_key || "Opcional: XXXXX-KEY-1234"
+                  }
                   value={formAssign.licencia_especifica}
                   onChange={(e) =>
                     setFormAssign({

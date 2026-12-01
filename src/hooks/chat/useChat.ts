@@ -1,115 +1,145 @@
 // src/hooks/ticket/useChat.ts
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { createSocketConnection } from "@/lib/socket";
 import {
   TicketChatMessage,
   TicketDetailBackend,
 } from "@/types/ticket/ticket-chat.type";
+import { toast } from "sonner";
 
 interface UseChatProps {
   ticket: TicketDetailBackend | null;
-  userId: string | number;
+  userId: string | number | null | undefined;
 }
 
 export const useChat = ({ ticket, userId }: UseChatProps) => {
   const [mensajes, setMensajes] = useState<TicketChatMessage[]>([]);
-  const [socket, setSocket] = useState<any>(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const socketRef = useRef<any>(null);
 
-  // Si el ticket es null, evitamos que crashee al leer propiedades
   const roomId = ticket ? String(ticket.id_ticket) : null;
+  const trabajadorId = ticket?.trabajador?.id_trabajador;
+  const trabajadorNombre = ticket
+    ? `${ticket.trabajador.nombre} ${ticket.trabajador.apellido}`
+    : "Solicitante";
+  const soporteId = ticket?.soporte?.id_soporte;
+  const soporteNombre = ticket?.soporte
+    ? `${ticket.soporte.nombre} ${ticket.soporte.apellido}`
+    : "Soporte Técnico";
+
+  const normalizedUserId =
+    userId !== undefined && userId !== null && String(userId).trim() !== ""
+      ? String(userId).trim()
+      : null;
 
   useEffect(() => {
-    // Si no hay roomId o userId, no hacemos nada todavía
-    if (!roomId || !userId || !ticket) return;
+    if (!roomId || !normalizedUserId || !ticket) {
+      setIsConnected(false);
+      return;
+    }
 
-    const socketInstance = createSocketConnection(String(userId), "chat");
-    setSocket(socketInstance);
+    const socketInstance = createSocketConnection(normalizedUserId, "chat");
+    socketRef.current = socketInstance;
 
-    // Nos unimos a la sala del ticket
+    const mapMessage = (msg: any): TicketChatMessage => {
+      const senderIdNum = Number(msg.senderId);
+      let emisor: "SOLICITANTE" | "TECNICO" | "SISTEMA" = "TECNICO";
+      let autorNombre = soporteNombre;
+
+      if (trabajadorId !== undefined && senderIdNum === Number(trabajadorId)) {
+        emisor = "SOLICITANTE";
+        autorNombre = trabajadorNombre;
+      } else if (soporteId !== undefined && senderIdNum === Number(soporteId)) {
+        emisor = "TECNICO";
+        autorNombre = soporteNombre;
+      }
+
+      return {
+        id: msg.id || `${Date.now()}-${Math.random()}`,
+        emisor,
+        autorNombre,
+        timestamp: new Date(msg.createdAt || Date.now()).toLocaleTimeString(
+          [],
+          {
+            hour: "2-digit",
+            minute: "2-digit",
+          },
+        ),
+        texto: msg.content,
+      };
+    };
+
     socketInstance.on("connect", () => {
-      console.log("Conectado al chat del ticket:", roomId);
+      setIsConnected(true);
+      console.log(
+        "Conectado al chat del ticket:",
+        roomId,
+        "como userId:",
+        normalizedUserId,
+      );
       socketInstance.emit("join_room", { roomId });
     });
 
-    // Escuchamos los mensajes históricos y los nuevos mensajes
+    socketInstance.on("disconnect", () => {
+      setIsConnected(false);
+    });
+
     socketInstance.on("chat_history", (history: any[]) => {
-      const formattedHistory: TicketChatMessage[] = history.map((msg) => {
-        const senderIdNum = Number(msg.senderId);
-        let emisor: "SOLICITANTE" | "TECNICO" | "SISTEMA" = "TECNICO";
-        let autorNombre = "Soporte Técnico";
-
-        if (senderIdNum === ticket.trabajador.id_trabajador) {
-          emisor = "SOLICITANTE";
-          autorNombre = `${ticket.trabajador.nombre} ${ticket.trabajador.apellido}`;
-        } else if (
-          ticket.soporte &&
-          senderIdNum === ticket.soporte.id_soporte
-        ) {
-          emisor = "TECNICO";
-          autorNombre = `${ticket.soporte.nombre} ${ticket.soporte.apellido}`;
-        }
-
-        return {
-          id: msg.id,
-          emisor,
-          autorNombre,
-          timestamp: new Date(msg.createdAt).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-          texto: msg.content,
-        };
-      });
-
+      const formattedHistory = Array.isArray(history)
+        ? history.map(mapMessage)
+        : [];
       setMensajes(formattedHistory.reverse());
     });
 
-    // Escuchamos los nuevos mensajes entrantes
     socketInstance.on("receive_message", (msg: any) => {
-      const senderIdNum = Number(msg.senderId);
-      let emisor: "SOLICITANTE" | "TECNICO" | "SISTEMA" = "TECNICO";
-      let autorNombre = "Soporte Técnico";
+      setMensajes((prev) => [...prev, mapMessage(msg)]);
+    });
 
-      if (senderIdNum === ticket.trabajador.id_trabajador) {
-        emisor = "SOLICITANTE";
-        autorNombre = `${ticket.trabajador.nombre} ${ticket.trabajador.apellido}`;
-      } else if (ticket.soporte && senderIdNum === ticket.soporte.id_soporte) {
-        emisor = "TECNICO";
-        autorNombre = `${ticket.soporte.nombre} ${ticket.soporte.apellido}`;
-      }
-
-      const newMsg: TicketChatMessage = {
-        id: msg.id,
-        emisor,
-        autorNombre,
-        timestamp: new Date(msg.createdAt).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        texto: msg.content,
-      };
-
-      setMensajes((prev) => [...prev, newMsg]);
+    socketInstance.on("chat_error", (err: any) => {
+      const errMsg = err?.message || "El servidor rechazó el mensaje del chat.";
+      console.error("Error de socket en chat:", errMsg, {
+        roomId,
+        userId: normalizedUserId,
+      });
+      toast.error(errMsg);
     });
 
     return () => {
+      setIsConnected(false);
       socketInstance.disconnect();
+      if (socketRef.current === socketInstance) {
+        socketRef.current = null;
+      }
     };
-  }, [roomId, userId, ticket]);
+  }, [
+    roomId,
+    normalizedUserId,
+    trabajadorId,
+    trabajadorNombre,
+    soporteId,
+    soporteNombre,
+  ]);
 
-  // Función para enviar mensajes
   const sendMessage = useCallback(
     (text: string) => {
-      if (!socket || !text.trim() || !roomId) return;
+      const trimmed = text.trim();
+      const activeSocket = socketRef.current;
 
-      socket.emit("send_message", {
+      if (!trimmed || !roomId || !normalizedUserId) return;
+
+      if (!activeSocket || !activeSocket.connected) {
+        toast.error("No hay conexión activa con el servidor de chat.");
+        return;
+      }
+
+      activeSocket.emit("send_message", {
         roomId: String(roomId),
-        senderId: String(userId),
-        content: text,
+        senderId: String(normalizedUserId),
+        content: trimmed,
       });
     },
-    [socket, roomId, userId],
+    [roomId, normalizedUserId],
   );
 
-  return { mensajes, sendMessage };
+  return { mensajes, sendMessage, isConnected };
 };

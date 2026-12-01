@@ -34,13 +34,6 @@ function DashboardPage() {
         description="Monitoreo en tiempo real de tickets, SLAs, infraestructura y asignaciones activas"
         actions={
           <>
-            <Button
-              variant="outline"
-              className="bg-slate-50/50 text-slate-700 border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer"
-            >
-              Explorar Dashboard
-              <ArrowDown className="ml-2 h-4 w-4 text-orange-600" />
-            </Button>
             <Button className="bg-[#ff5722] hover:bg-[#f4511e] text-white font-semibold shadow-sm cursor-pointer">
               <Download className="mr-2 h-4 w-4" />
               Descargar Reporte

@@ -40,7 +40,7 @@ export default function SoporteTicketDetailPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { ticket, isLoadingDetail, refetchDetail } = useTicketDetail(id);
-  const { mensajes } = useChat({
+  const { mensajes, sendMessage } = useChat({
     ticket,
     userId: user?.id || "",
   });
@@ -164,6 +164,7 @@ export default function SoporteTicketDetailPage() {
         <TicketChatContainer
           ticket={ticket}
           mensajes={mensajes}
+          onSendMessage={sendMessage}
           isDisabled={false}
         />
       </div>

@@ -144,7 +144,7 @@ export const SoftwareForm = ({
         proveedor: softwareToEdit.proveedor || "",
         tipo_licencia: softwareToEdit.tipo_licencia || "",
         limite_equipos: softwareToEdit.limite_equipos || 1,
-        licencia_master_key: softwareToEdit.licencia_master_key || "",
+        licencia_master_key: "",
         fecha_compra: softwareToEdit.fecha_compra
           ? softwareToEdit.fecha_compra.split("T")[0]
           : "",
@@ -172,9 +172,17 @@ export const SoftwareForm = ({
   const selectedCategoria = watch("categoria");
   const selectedTipoLicencia = watch("tipo_licencia");
 
+  const handleFormSubmit = async (data: SoftwareFormData) => {
+    const payload: SoftwareFormData = { ...data };
+    if (isEditing && !payload.licencia_master_key?.trim()) {
+      delete payload.licencia_master_key;
+    }
+    await onSubmit(payload);
+  };
+
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(handleFormSubmit)}
       className="space-y-4 max-h-[75vh] overflow-y-auto px-1"
     >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -446,10 +454,15 @@ export const SoftwareForm = ({
         <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
           <KeyRound className="h-3.5 w-3.5 text-[#ff5722]" />
           Master Key / Licencia KMS (Global)
+          {isEditing && (
+            <span className="text-slate-400 font-normal">
+              (Opcional — déjalo en blanco para mantener la actual)
+            </span>
+          )}
         </Label>
         <Input
           type="text"
-          placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+          placeholder={"XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"}
           {...register("licencia_master_key")}
           className="h-10 text-xs bg-slate-50/50 font-mono"
         />
