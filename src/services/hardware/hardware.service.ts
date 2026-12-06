@@ -6,7 +6,6 @@ import {
   UpdateHardwareDTO,
 } from "@/types/hardware/hardware.request";
 import {
-  EstadoHardwareApi,
   GetHardwareParams,
   HardwareDetailResponse,
   HardwareItem,

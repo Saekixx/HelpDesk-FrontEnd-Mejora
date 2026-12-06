@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { TableFiltersBar } from "@/components/table/TableFiltersBar";
 import { DataTableContainer } from "@/components/table/DataTableContainer";
 import { TablePaginationBar } from "@/components/table/TablePaginationBar";
@@ -8,70 +8,60 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useCatalogOptions } from "@/shared/hooks/useCatalogOptions";
+import { useEquipos } from "@/hooks/equipo/useEquipos";
+import { useEquipoMutations } from "@/hooks/equipo/useEquipoMutations";
+import { EquipoBackendItem } from "@/types/equipo/equipo.type";
+import {
+  AssignEquipoDTO,
+  CreateEquipoDTO,
+} from "@/types/equipo/equipo.requets.type";
 import {
   getEquiposColumns,
   EquipoItem,
 } from "@/modules/administrador/components/equipos/EquiposColumns";
-
-// DATA MOCKEADA INICIAL DE EQUIPOS
-const MOCK_EQUIPOS_DATA: EquipoItem[] = [
-  {
-    id_equipo: "1",
-    tag: "PC-CONTAB-01",
-    modelo_equipo: "Dell (OptiPlex 7010)",
-    asignado_a: "Carlos Mendoza",
-    detalles_asignacion: "Contabilidad · Sede Central",
-    is_assigned: true,
-    estado: "Activo",
-  },
-  {
-    id_equipo: "2",
-    tag: "LAP-TI-04",
-    modelo_equipo: "Apple (MacBook Pro 16)",
-    asignado_a: "Mariana Arango",
-    detalles_asignacion: "Cloud & DevOps · Sede Central",
-    is_assigned: true,
-    estado: "Activo",
-  },
-  {
-    id_equipo: "3",
-    tag: "EQ-CSCO-9200",
-    modelo_equipo: "Cisco (Catalyst 9200-48P)",
-    asignado_a: "David Andrade",
-    detalles_asignacion: "Infraestructura & Redes · Sucursal Norte",
-    is_assigned: true,
-    estado: "Activo",
-  },
-  {
-    id_equipo: "4",
-    tag: "PC-RRHH-02",
-    modelo_equipo: "HP (EliteDesk 800 G6)",
-    asignado_a: "Sin Asignar",
-    detalles_asignacion: "Almacén TI · Bodega Central",
-    is_assigned: false,
-    estado: "En Almacén",
-  },
-  {
-    id_equipo: "5",
-    tag: "EQ-FRT-600F",
-    modelo_equipo: "Fortinet (FortiGate 600F)",
-    asignado_a: "Mateo Silva",
-    detalles_asignacion: "Seguridad IT · Sede Central",
-    is_assigned: true,
-    estado: "Activo",
-  },
-  {
-    id_equipo: "6",
-    tag: "LAP-DEV-09",
-    modelo_equipo: "Lenovo (ThinkPad T14s)",
-    asignado_a: "Sin Asignar",
-    detalles_asignacion: "Almacén TI · Hub Callao",
-    is_assigned: false,
-    estado: "En Almacén",
-  },
-];
+import { EquipoHojaVidaModal } from "@/components/equipos/EquipoHojaVidaModal";
+import { AsignarEquipoModal } from "@/components/equipos/AsignarEquipoModal";
+import { ConfirmStatusModal } from "@/components/ConfirmStatusModal";
+import { RegistrarEquipoModal } from "@/components/equipos/RegistrarEquipoModal";
 
 function EquiposPage() {
+  const {
+    equiposList,
+    meta,
+    queryParams,
+    limit,
+    isLoading,
+    error,
+    updateQuery,
+    setPage,
+    setLimit,
+    resetQuery,
+    refetch,
+  } = useEquipos();
+
+  const {
+    crearEquipo,
+    asignarEquipo,
+    liberarEquipo,
+    toggleEquipoEstado,
+    isSubmitting,
+  } = useEquipoMutations();
+
+  // Estado del modal Registrar Equipo
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+
+  // Estado del modal de Hoja de Vida
+  const [isHojaVidaOpen, setIsHojaVidaOpen] = useState(false);
+  const [selectedEquipoId, setSelectedEquipoId] = useState<string | null>(null);
+
+  // Estados para Asignar, Liberar y Activar/Desactivar Equipo
+  const [equipoToAssign, setEquipoToAssign] =
+    useState<EquipoBackendItem | null>(null);
+  const [equipoToRelease, setEquipoToRelease] =
+    useState<EquipoBackendItem | null>(null);
+  const [equipoToToggleStatus, setEquipoToToggleStatus] =
+    useState<EquipoBackendItem | null>(null);
+
   // Catálogos globales en cascada (Clientes -> Sucursales -> Áreas)
   const {
     clientes,
@@ -99,52 +89,159 @@ function EquiposPage() {
     setSelectedSucursalId(selectedSucursalFilter);
   }, [selectedSucursalFilter, setSelectedSucursalId]);
 
-  // Estados para tabla y paginación
-  const [data] = useState<EquipoItem[]>(MOCK_EQUIPOS_DATA);
-  const [isLoading] = useState(false);
-  const [page, setPage] = useState(1);
-  const [limit, setLimit] = useState(6);
-  const [queryParams, setQueryParams] = useState<Record<string, any>>({});
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+    }
+  }, [error]);
 
-  // Opciones estáticas para los filtros adicionales
+  const [, setPendingFilters] = useState<Record<string, any>>({});
+
   const estadosOptions = [
     { label: "Activo", value: "Activo" },
-    { label: "En Almacén", value: "En Almacen" },
-    { label: "En Mantenimiento", value: "En Mantenimiento" },
-    { label: "Baja", value: "Baja" },
+    { label: "En Almacén", value: "En_Almacen" },
+    { label: "En Mantenimiento", value: "En_Mantenimiento" },
+    { label: "Retirado", value: "Retirado" },
   ];
 
   const asignacionOptions = [
-    { label: "Asignados", value: "assigned" },
-    { label: "Sin Asignar", value: "unassigned" },
+    { label: "Asignados", value: "Asignados" },
+    { label: "Sin Asignar", value: "Sin Asignar" },
   ];
 
+  const mappedEquipos: EquipoItem[] = useMemo(() => {
+    return equiposList.map((eq: EquipoBackendItem) => {
+      const isAssigned = Boolean(eq.trabajador || eq.id_trabajador);
+      const nombreTrabajador = eq.trabajador
+        ? `${eq.trabajador.nombre} ${eq.trabajador.apellido}`.trim()
+        : "Sin Asignar";
+
+      const ubicacionParts = [
+        eq.area?.nombre_area,
+        eq.sucursal?.nombre_sucursal,
+        eq.cliente?.nombre_principal,
+      ].filter(Boolean);
+
+      return {
+        id_equipo: String(eq.id_equipo),
+        tag: eq.nombre_equipo || `EQ-${eq.id_equipo}`,
+        modelo_equipo: eq.marca
+          ? `${eq.marca}${eq.tipo ? ` (${eq.tipo})` : ""}`
+          : eq.tipo || "N/A",
+        asignado_a: nombreTrabajador,
+        detalles_asignacion:
+          ubicacionParts.length > 0
+            ? ubicacionParts.join(" · ")
+            : "Sin ubicación",
+        is_assigned: isAssigned,
+        estado: (eq.estado || "Activo") as EquipoItem["estado"],
+      };
+    });
+  }, [equiposList]);
+
+  const asignadosCount = useMemo(
+    () =>
+      equiposList.filter((eq) => Boolean(eq.trabajador || eq.id_trabajador))
+        .length,
+    [equiposList],
+  );
+
+  const almacenCount = useMemo(
+    () =>
+      equiposList.filter(
+        (eq) => eq.estado === "En_Almacen" || eq.estado === "En Almacén",
+      ).length,
+    [equiposList],
+  );
+
   const handleViewDetail = (item: EquipoItem) => {
-    toast.info(`Ver detalle técnico del equipo: ${item.tag}`);
+    setSelectedEquipoId(item.id_equipo);
+    setIsHojaVidaOpen(true);
   };
 
   const handleToggleAssign = (item: EquipoItem) => {
-    toast.warning(
-      item.is_assigned
-        ? `Liberando equipo ${item.tag} de ${item.asignado_a}...`
-        : `Asignando equipo ${item.tag}...`,
+    const rawEquipo = equiposList.find(
+      (eq) => String(eq.id_equipo) === item.id_equipo,
     );
+    if (!rawEquipo) return;
+
+    if (item.is_assigned) {
+      setEquipoToRelease(rawEquipo);
+    } else {
+      setEquipoToAssign(rawEquipo);
+    }
+  };
+
+  const handleConfirmAssign = async (
+    equipoId: number,
+    data: AssignEquipoDTO,
+  ) => {
+    try {
+      const res = await asignarEquipo(equipoId, data);
+      toast.success(res?.message || "Equipo asignado exitosamente.");
+      setEquipoToAssign(null);
+      refetch?.();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo asignar el equipo.",
+      );
+    }
+  };
+
+  const handleConfirmRelease = async () => {
+    if (!equipoToRelease) return;
+    try {
+      const res = await liberarEquipo(equipoToRelease.id_equipo);
+      toast.success(res?.message || "Equipo liberado exitosamente.");
+      setEquipoToRelease(null);
+      refetch?.();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo liberar el equipo.",
+      );
+    }
   };
 
   const handleToggleStatus = (item: EquipoItem) => {
-    toast.info(`Gestionar estado operativo de: ${item.tag}`);
+    const rawEquipo = equiposList.find(
+      (eq) => String(eq.id_equipo) === item.id_equipo,
+    );
+    if (!rawEquipo) return;
+    setEquipoToToggleStatus(rawEquipo);
+  };
+
+  const handleConfirmToggleStatus = async () => {
+    if (!equipoToToggleStatus) return;
+    try {
+      const res = await toggleEquipoEstado(equipoToToggleStatus.id_equipo);
+      toast.success(
+        res?.message || "Estado del equipo actualizado exitosamente.",
+      );
+      setEquipoToToggleStatus(null);
+      refetch?.();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ||
+          "No se pudo actualizar el estado del equipo.",
+      );
+    }
   };
 
   const handleOpenCreate = () => {
-    toast.success("Modal de 'Registrar Nuevo Equipo' en desarrollo...");
+    setIsCreateOpen(true);
   };
 
-  // Metadatos de paginación limpios
-  const meta = {
-    total: 1294,
-    page: page,
-    lastPage: 216,
-    limit: limit,
+  const handleConfirmCreate = async (data: CreateEquipoDTO) => {
+    try {
+      const res = await crearEquipo(data);
+      toast.success(res?.message || "Equipo registrado exitosamente.");
+      setIsCreateOpen(false);
+      refetch?.();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo registrar el equipo.",
+      );
+    }
   };
 
   return (
@@ -155,6 +252,10 @@ function EquiposPage() {
         title={
           <div className="flex items-center gap-3">
             <span>Inventario de Equipos</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#ff5722] border border-orange-200/60">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff5722]" />
+              {meta.total} Equipos Registrados
+            </span>
           </div>
         }
         description="Gestión y seguimiento de equipos de cómputo, componentes instalados y asignaciones a trabajadores."
@@ -186,30 +287,30 @@ function EquiposPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           title="TOTAL DE EQUIPOS"
-          value="1,294"
+          value={String(meta.total)}
           icon={<Layers className="h-5 w-5 text-orange-600" />}
           iconContainerClassName="bg-orange-50 text-orange-600"
-          footerText="Activos registrados"
+          footerText="Inventario registrado"
         />
         <StatCard
           title="EQUIPOS ASIGNADOS"
-          value="1,148"
+          value={String(asignadosCount)}
           icon={<UserCheck className="h-5 w-5 text-blue-600" />}
           iconContainerClassName="bg-blue-50 text-blue-600"
-          footerText="Vinculados a usuario"
+          footerText="En página actual con trabajador"
         />
         <StatCard
           title="EN ALMACÉN / STOCK DISPONIBLE"
-          value="146"
+          value={String(almacenCount)}
           icon={<Package className="h-5 w-5 text-slate-600" />}
           iconContainerClassName="bg-slate-100 text-slate-700"
-          footerText="En stock / reserva"
+          footerText="En página actual en almacén"
         />
       </div>
 
       {/* 3. BARRA DE FILTROS EN CASCADA */}
       <TableFiltersBar
-        searchPlaceholder="Buscar por nombre o encargado..."
+        searchPlaceholder="Buscar por nombre, serie, marca o encargado..."
         dropdowns={[
           {
             key: "id_cliente",
@@ -242,25 +343,48 @@ function EquiposPage() {
           if (key === "id_cliente") {
             const clienteId = value && value !== "all" ? Number(value) : null;
             setSelectedEmpresaFilter(clienteId);
+            setSelectedSucursalFilter(null);
           } else if (key === "id_sucursal") {
             const sucursalId = value && value !== "all" ? Number(value) : null;
             setSelectedSucursalFilter(sucursalId);
           }
+          setPendingFilters((prev) => ({ ...prev, [key]: value }));
         }}
         onApplyFilters={(filters) => {
-          setQueryParams(filters);
+          const formattedFilters: Record<string, any> = {};
+
+          Object.entries(filters).forEach(([key, val]) => {
+            if (
+              val !== undefined &&
+              val !== null &&
+              val !== "all" &&
+              val !== ""
+            ) {
+              if (["id_cliente", "id_sucursal", "id_area"].includes(key)) {
+                formattedFilters[key] = Number(val);
+              } else {
+                formattedFilters[key] = val;
+              }
+            } else {
+              formattedFilters[key] = undefined;
+            }
+          });
+
+          updateQuery(formattedFilters);
           toast.success("Filtros aplicados correctamente");
         }}
         onResetFilters={() => {
           setSelectedEmpresaFilter(null);
           setSelectedSucursalFilter(null);
-          setQueryParams({});
+          setPendingFilters({});
+          resetQuery();
+          toast.info("Filtros restablecidos");
         }}
       />
 
       {/* 4. TABLA DE DATOS */}
       <DataTableContainer
-        data={data}
+        data={mappedEquipos}
         columns={getEquiposColumns({
           onViewDetail: handleViewDetail,
           onToggleAssign: handleToggleAssign,
@@ -272,10 +396,109 @@ function EquiposPage() {
 
       {/* 5. PAGINACIÓN */}
       <TablePaginationBar
-        meta={meta}
+        meta={{
+          total: meta.total,
+          page: meta.page,
+          lastPage: meta.lastPage,
+        }}
         pageSize={limit}
         onPageChange={setPage}
         onPageSizeChange={setLimit}
+      />
+
+      {/* 6. MODAL HOJA DE VIDA DEL EQUIPO */}
+      <EquipoHojaVidaModal
+        isOpen={isHojaVidaOpen}
+        onClose={() => {
+          setIsHojaVidaOpen(false);
+          setSelectedEquipoId(null);
+        }}
+        equipoId={selectedEquipoId}
+        mode="full"
+        onOpenMontarPieza={(id) =>
+          toast.info(`Montar/Agregar pieza en equipo #${id}`)
+        }
+        onOpenReemplazarPieza={(id, comp) =>
+          toast.info(
+            `Reemplazar ${comp.marca_modelo} (ID #${comp.id_hardware}) en equipo #${id}`,
+          )
+        }
+        onOpenAgregarSoftware={(id) =>
+          toast.info(`Agregar software en equipo #${id}`)
+        }
+        onOpenCambiarLicencia={(id, sw) =>
+          toast.info(
+            `Cambiar licencia de ${sw.nombre_software} en equipo #${id}`,
+          )
+        }
+        onOpenLiberarSoftware={(id, sw) =>
+          toast.info(`Liberar ${sw.nombre_software} del equipo #${id}`)
+        }
+      />
+
+      {/* 7. MODAL ASIGNAR EQUIPO A TRABAJADOR */}
+      <AsignarEquipoModal
+        isOpen={Boolean(equipoToAssign)}
+        onClose={() => setEquipoToAssign(null)}
+        equipo={equipoToAssign}
+        isSubmitting={isSubmitting}
+        onConfirm={handleConfirmAssign}
+      />
+
+      {/* 8. MODAL ALERTA LIBERAR EQUIPO */}
+      <ConfirmStatusModal
+        isOpen={Boolean(equipoToRelease)}
+        onOpenChange={(open) => {
+          if (!open) setEquipoToRelease(null);
+        }}
+        title={`¿Liberar el equipo ${equipoToRelease?.nombre_equipo || ""}?`}
+        description="Se desvinculará al trabajador asignado actualmente y el equipo pasará a estado En Almacén."
+        itemName={equipoToRelease?.nombre_equipo}
+        itemSubInfo={
+          equipoToRelease?.trabajador
+            ? `Asignado a: ${equipoToRelease.trabajador.nombre} ${equipoToRelease.trabajador.apellido}`
+            : equipoToRelease?.marca
+        }
+        itemBadge={equipoToRelease?.num_serie}
+        isActive={true}
+        isLoading={isSubmitting}
+        onConfirm={handleConfirmRelease}
+      />
+
+      {/* 9. MODAL ALERTA ACTIVAR / DESACTIVAR EQUIPO */}
+      <ConfirmStatusModal
+        isOpen={Boolean(equipoToToggleStatus)}
+        onOpenChange={(open) => {
+          if (!open) setEquipoToToggleStatus(null);
+        }}
+        title={
+          equipoToToggleStatus
+            ? `¿${equipoToToggleStatus.is_active ? "Desactivar" : "Activar"} el equipo ${equipoToToggleStatus.nombre_equipo}?`
+            : undefined
+        }
+        description={
+          equipoToToggleStatus?.is_active
+            ? "Al desactivar el equipo (baja lógica), pasará a estado Retirado y se desvinculará al trabajador si tenía uno asignado."
+            : "Al reactivar el equipo, pasará a estado En Almacén y quedará disponible para nuevas asignaciones."
+        }
+        itemName={equipoToToggleStatus?.nombre_equipo}
+        itemSubInfo={
+          equipoToToggleStatus
+            ? `${equipoToToggleStatus.marca} · ${equipoToToggleStatus.tipo}`
+            : undefined
+        }
+        itemBadge={equipoToToggleStatus?.num_serie}
+        isActive={Boolean(equipoToToggleStatus?.is_active)}
+        isLoading={isSubmitting}
+        onConfirm={handleConfirmToggleStatus}
+      />
+
+      {/* 10. MODAL REGISTRAR EQUIPO */}
+      <RegistrarEquipoModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        isSubmitting={isSubmitting}
+        onConfirm={handleConfirmCreate}
       />
     </div>
   );
