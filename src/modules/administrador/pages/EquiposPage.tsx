@@ -10,10 +10,22 @@ import { toast } from "sonner";
 import { useCatalogOptions } from "@/shared/hooks/useCatalogOptions";
 import { useEquipos } from "@/hooks/equipo/useEquipos";
 import { useEquipoMutations } from "@/hooks/equipo/useEquipoMutations";
-import { EquipoBackendItem } from "@/types/equipo/equipo.type";
+import {
+  EquipoBackendItem,
+  EquipoComponenteHardware,
+  EquipoSoftwareAsignado,
+} from "@/types/equipo/equipo.type";
 import {
   AssignEquipoDTO,
+  AsignarSoftwareStockDTO,
   CreateEquipoDTO,
+  MontarComponenteStockDTO,
+  ReemplazarComponenteStockDTO,
+  ReemplazarSoftwareStockDTO,
+  RegistrarAsignarSoftwareDTO,
+  RegistrarInstalarComponenteDTO,
+  RegistrarReemplazarComponenteDTO,
+  RegistrarReemplazarSoftwareDTO,
 } from "@/types/equipo/equipo.requets.type";
 import {
   getEquiposColumns,
@@ -23,6 +35,18 @@ import { EquipoHojaVidaModal } from "@/components/equipos/EquipoHojaVidaModal";
 import { AsignarEquipoModal } from "@/components/equipos/AsignarEquipoModal";
 import { ConfirmStatusModal } from "@/components/ConfirmStatusModal";
 import { RegistrarEquipoModal } from "@/components/equipos/RegistrarEquipoModal";
+import {
+  ComponenteActualInfo,
+  ReemplazarPiezaModal,
+} from "@/components/equipos/ReemplazarPiezaModal";
+import {
+  ReemplazarSoftwareModal,
+  SoftwareAsignadoInfo,
+} from "@/components/equipos/ReemplazarSoftwareModal";
+import { releaseSoftwareAssignment } from "@/services/software/software.service";
+import { AgregarSoftwareModal } from "@/components/equipos/AgregarSoftwareModal";
+import { LiberarSoftwareModal } from "@/components/equipos/LiberarSoftwareModal";
+import { MontarPiezaModal } from "@/components/equipos/MontarPiezaModal";
 
 function EquiposPage() {
   const {
@@ -44,8 +68,18 @@ function EquiposPage() {
     asignarEquipo,
     liberarEquipo,
     toggleEquipoEstado,
+    montarComponenteStock,
+    registrarInstalarComponente,
+    reemplazarComponenteStock,
+    registrarReemplazarComponente,
+    asignarSoftwareStock,
+    registrarAsignarSoftware,
+    reemplazarSoftwareStock,
+    registrarReemplazarSoftware,
     isSubmitting,
   } = useEquipoMutations();
+
+  const [isReleasingSoftware, setIsReleasingSoftware] = useState(false);
 
   // Estado del modal Registrar Equipo
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -53,6 +87,7 @@ function EquiposPage() {
   // Estado del modal de Hoja de Vida
   const [isHojaVidaOpen, setIsHojaVidaOpen] = useState(false);
   const [selectedEquipoId, setSelectedEquipoId] = useState<string | null>(null);
+  const [hojaVidaRefreshKey, setHojaVidaRefreshKey] = useState(0);
 
   // Estados para Asignar, Liberar y Activar/Desactivar Equipo
   const [equipoToAssign, setEquipoToAssign] =
@@ -62,11 +97,42 @@ function EquiposPage() {
   const [equipoToToggleStatus, setEquipoToToggleStatus] =
     useState<EquipoBackendItem | null>(null);
 
-  // Catálogos globales en cascada (Clientes -> Sucursales -> Áreas)
+  // Estados para Sub-Modales de Hardware y Software en Hoja de Vida
+  const [montarPiezaTarget, setMontarPiezaTarget] = useState<{
+    equipoId: string;
+    sucursalId?: number | null;
+    equipoNombre?: string;
+  } | null>(null);
+
+  const [reemplazarPiezaTarget, setReemplazarPiezaTarget] = useState<{
+    equipoId: string;
+    componente: ComponenteActualInfo;
+  } | null>(null);
+
+  const [agregarSoftwareTarget, setAgregarSoftwareTarget] = useState<{
+    equipoId: string;
+    sucursalId?: number | null;
+    equipoNombre?: string;
+  } | null>(null);
+
+  const [reemplazarSoftwareTarget, setReemplazarSoftwareTarget] = useState<{
+    equipoId: string;
+    sucursalId?: number | null;
+    software: SoftwareAsignadoInfo;
+  } | null>(null);
+
+  const [liberarSoftwareTarget, setLiberarSoftwareTarget] = useState<{
+    equipoId: string;
+    software: SoftwareAsignadoInfo;
+  } | null>(null);
+
+  // Catálogos globales en cascada (Clientes -> Sucursales -> Áreas + opciones de Hardware/Software)
   const {
     clientes,
     sucursales,
     areas,
+    getHardwareOptions,
+    getSoftwareOptions,
     setSelectedClienteId,
     setSelectedSucursalId,
   } = useCatalogOptions();
@@ -154,6 +220,19 @@ function EquiposPage() {
     [equiposList],
   );
 
+  const syncAfterMutation = () => {
+    refetch?.();
+    setHojaVidaRefreshKey((prev) => prev + 1);
+  };
+
+  const getEquipoContext = (equipoId: string) => {
+    const raw = equiposList.find((eq) => String(eq.id_equipo) === equipoId);
+    return {
+      sucursalId: raw?.id_sucursal ?? null,
+      equipoNombre: raw?.nombre_equipo,
+    };
+  };
+
   const handleViewDetail = (item: EquipoItem) => {
     setSelectedEquipoId(item.id_equipo);
     setIsHojaVidaOpen(true);
@@ -180,7 +259,7 @@ function EquiposPage() {
       const res = await asignarEquipo(equipoId, data);
       toast.success(res?.message || "Equipo asignado exitosamente.");
       setEquipoToAssign(null);
-      refetch?.();
+      syncAfterMutation();
     } catch (err: any) {
       toast.error(
         err?.response?.data?.message || "No se pudo asignar el equipo.",
@@ -194,7 +273,7 @@ function EquiposPage() {
       const res = await liberarEquipo(equipoToRelease.id_equipo);
       toast.success(res?.message || "Equipo liberado exitosamente.");
       setEquipoToRelease(null);
-      refetch?.();
+      syncAfterMutation();
     } catch (err: any) {
       toast.error(
         err?.response?.data?.message || "No se pudo liberar el equipo.",
@@ -218,7 +297,7 @@ function EquiposPage() {
         res?.message || "Estado del equipo actualizado exitosamente.",
       );
       setEquipoToToggleStatus(null);
-      refetch?.();
+      syncAfterMutation();
     } catch (err: any) {
       toast.error(
         err?.response?.data?.message ||
@@ -241,6 +320,258 @@ function EquiposPage() {
       toast.error(
         err?.response?.data?.message || "No se pudo registrar el equipo.",
       );
+    }
+  };
+
+  // --- HANDLERS HARDWARE ---
+  const handleOpenMontarPieza = (equipoId: number) => {
+    const idStr = String(equipoId);
+    const ctx = getEquipoContext(idStr);
+    getHardwareOptions({ estado: "DISPONIBLE" });
+    setMontarPiezaTarget({ equipoId: idStr, ...ctx });
+  };
+
+  const handleConfirmMontarStock = async (
+    equipoId: number | string,
+    data: MontarComponenteStockDTO,
+  ) => {
+    try {
+      const res = await montarComponenteStock(equipoId, data);
+      toast.success(res?.message || "Componente montado exitosamente.");
+      setMontarPiezaTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo montar el componente.",
+      );
+    }
+  };
+
+  const handleConfirmRegistrarInstalar = async (
+    equipoId: number | string,
+    data: RegistrarInstalarComponenteDTO,
+  ) => {
+    try {
+      const res = await registrarInstalarComponente(equipoId, data);
+      toast.success(
+        res?.message || "Componente registrado e instalado exitosamente.",
+      );
+      setMontarPiezaTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ||
+          "No se pudo registrar e instalar el componente.",
+      );
+    }
+  };
+
+  const handleOpenReemplazarPieza = (
+    equipoId: number,
+    comp: EquipoComponenteHardware,
+  ) => {
+    getHardwareOptions({ estado: "DISPONIBLE" });
+    setReemplazarPiezaTarget({
+      equipoId: String(equipoId),
+      componente: {
+        id_hardware: comp.id_hardware,
+        marca_modelo: comp.marca_modelo,
+        tipo_componente: comp.tipo_componente,
+        numero_serie: comp.numero_serie,
+      },
+    });
+  };
+
+  const handleConfirmReemplazarStock = async (
+    equipoId: number | string,
+    idHardwareActual: number | string,
+    data: ReemplazarComponenteStockDTO,
+  ) => {
+    try {
+      const res = await reemplazarComponenteStock(
+        equipoId,
+        idHardwareActual,
+        data,
+      );
+      toast.success(res?.message || "Componente reemplazado exitosamente.");
+      setReemplazarPiezaTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo reemplazar el componente.",
+      );
+    }
+  };
+
+  const handleConfirmRegistrarReemplazar = async (
+    equipoId: number | string,
+    idHardwareActual: number | string,
+    data: RegistrarReemplazarComponenteDTO,
+  ) => {
+    try {
+      const res = await registrarReemplazarComponente(
+        equipoId,
+        idHardwareActual,
+        data,
+      );
+      toast.success(
+        res?.message || "Componente registrado y reemplazado exitosamente.",
+      );
+      setReemplazarPiezaTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ||
+          "No se pudo registrar y reemplazar el componente.",
+      );
+    }
+  };
+
+  // --- HANDLERS SOFTWARE ---
+  const handleOpenAgregarSoftware = (equipoId: number) => {
+    const idStr = String(equipoId);
+    const ctx = getEquipoContext(idStr);
+    if (ctx.sucursalId) {
+      getSoftwareOptions({
+        id_sucursal: Number(ctx.sucursalId),
+        solo_disponibles: true,
+      });
+    }
+    setAgregarSoftwareTarget({ equipoId: idStr, ...ctx });
+  };
+
+  const handleConfirmAsignarSoftwareStock = async (
+    equipoId: number | string,
+    data: AsignarSoftwareStockDTO,
+  ) => {
+    try {
+      const res = await asignarSoftwareStock(equipoId, data);
+      toast.success(res?.message || "Software asignado exitosamente.");
+      setAgregarSoftwareTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo asignar el software.",
+      );
+    }
+  };
+
+  const handleConfirmRegistrarAsignarSoftware = async (
+    equipoId: number | string,
+    data: RegistrarAsignarSoftwareDTO,
+  ) => {
+    try {
+      const res = await registrarAsignarSoftware(equipoId, data);
+      toast.success(
+        res?.message || "Software registrado y asignado exitosamente.",
+      );
+      setAgregarSoftwareTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ||
+          "No se pudo registrar y asignar el software.",
+      );
+    }
+  };
+
+  const handleOpenCambiarLicencia = (
+    equipoId: number,
+    sw: EquipoSoftwareAsignado,
+  ) => {
+    const idStr = String(equipoId);
+    const ctx = getEquipoContext(idStr);
+    if (ctx.sucursalId) {
+      getSoftwareOptions({
+        id_sucursal: Number(ctx.sucursalId),
+        solo_disponibles: true,
+      });
+    }
+    setReemplazarSoftwareTarget({
+      equipoId: idStr,
+      sucursalId: ctx.sucursalId,
+      software: {
+        id_software_equipos: sw.id_software_equipos,
+        nombre_software: sw.nombre_software,
+        licencia_especifica: sw.licencia_asignada,
+      },
+    });
+  };
+
+  const handleConfirmReemplazarSoftwareStock = async (
+    equipoId: number | string,
+    idSoftwareEquipos: number | string,
+    data: ReemplazarSoftwareStockDTO,
+  ) => {
+    try {
+      const res = await reemplazarSoftwareStock(
+        equipoId,
+        idSoftwareEquipos,
+        data,
+      );
+      toast.success(res?.message || "Licencia reemplazada exitosamente.");
+      setReemplazarSoftwareTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo reemplazar la licencia.",
+      );
+    }
+  };
+
+  const handleConfirmRegistrarReemplazarSoftware = async (
+    equipoId: number | string,
+    idSoftwareEquipos: number | string,
+    data: RegistrarReemplazarSoftwareDTO,
+  ) => {
+    try {
+      const res = await registrarReemplazarSoftware(
+        equipoId,
+        idSoftwareEquipos,
+        data,
+      );
+      toast.success(
+        res?.message || "Software registrado y licencia reemplazada.",
+      );
+      setReemplazarSoftwareTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message ||
+          "No se pudo registrar el software y reemplazar la licencia.",
+      );
+    }
+  };
+
+  const handleOpenLiberarSoftware = (
+    equipoId: number,
+    sw: EquipoSoftwareAsignado,
+  ) => {
+    setLiberarSoftwareTarget({
+      equipoId: String(equipoId),
+      software: {
+        id_software_equipos: sw.id_software_equipos,
+        nombre_software: sw.nombre_software,
+        licencia_especifica: sw.licencia_asignada,
+      },
+    });
+  };
+
+  const handleConfirmLiberarSoftware = async (
+    idSoftwareEquipos: number | string,
+  ) => {
+    setIsReleasingSoftware(true);
+    try {
+      const msg = await releaseSoftwareAssignment(idSoftwareEquipos);
+      toast.success(msg || "Licencia liberada exitosamente.");
+      setLiberarSoftwareTarget(null);
+      syncAfterMutation();
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || "No se pudo liberar la licencia.",
+      );
+    } finally {
+      setIsReleasingSoftware(false);
     }
   };
 
@@ -408,6 +739,7 @@ function EquiposPage() {
 
       {/* 6. MODAL HOJA DE VIDA DEL EQUIPO */}
       <EquipoHojaVidaModal
+        key={`${selectedEquipoId ?? "none"}-${hojaVidaRefreshKey}`}
         isOpen={isHojaVidaOpen}
         onClose={() => {
           setIsHojaVidaOpen(false);
@@ -415,25 +747,11 @@ function EquiposPage() {
         }}
         equipoId={selectedEquipoId}
         mode="full"
-        onOpenMontarPieza={(id) =>
-          toast.info(`Montar/Agregar pieza en equipo #${id}`)
-        }
-        onOpenReemplazarPieza={(id, comp) =>
-          toast.info(
-            `Reemplazar ${comp.marca_modelo} (ID #${comp.id_hardware}) en equipo #${id}`,
-          )
-        }
-        onOpenAgregarSoftware={(id) =>
-          toast.info(`Agregar software en equipo #${id}`)
-        }
-        onOpenCambiarLicencia={(id, sw) =>
-          toast.info(
-            `Cambiar licencia de ${sw.nombre_software} en equipo #${id}`,
-          )
-        }
-        onOpenLiberarSoftware={(id, sw) =>
-          toast.info(`Liberar ${sw.nombre_software} del equipo #${id}`)
-        }
+        onOpenMontarPieza={handleOpenMontarPieza}
+        onOpenReemplazarPieza={handleOpenReemplazarPieza}
+        onOpenAgregarSoftware={handleOpenAgregarSoftware}
+        onOpenCambiarLicencia={handleOpenCambiarLicencia}
+        onOpenLiberarSoftware={handleOpenLiberarSoftware}
       />
 
       {/* 7. MODAL ASIGNAR EQUIPO A TRABAJADOR */}
@@ -499,6 +817,61 @@ function EquiposPage() {
         onClose={() => setIsCreateOpen(false)}
         isSubmitting={isSubmitting}
         onConfirm={handleConfirmCreate}
+      />
+
+      {/* 11. MODAL MONTAR / AGREGAR PIEZA DE HARDWARE */}
+      <MontarPiezaModal
+        isOpen={Boolean(montarPiezaTarget)}
+        onClose={() => setMontarPiezaTarget(null)}
+        equipoId={montarPiezaTarget?.equipoId ?? null}
+        equipoNombre={montarPiezaTarget?.equipoNombre}
+        isSubmitting={isSubmitting}
+        onMontarStock={handleConfirmMontarStock}
+        onRegistrarInstalar={handleConfirmRegistrarInstalar}
+      />
+
+      {/* 12. MODAL REEMPLAZAR PIEZA DE HARDWARE */}
+      <ReemplazarPiezaModal
+        isOpen={Boolean(reemplazarPiezaTarget)}
+        onClose={() => setReemplazarPiezaTarget(null)}
+        equipoId={reemplazarPiezaTarget?.equipoId ?? null}
+        componenteActual={reemplazarPiezaTarget?.componente ?? null}
+        isSubmitting={isSubmitting}
+        onReemplazarStock={handleConfirmReemplazarStock}
+        onRegistrarReemplazar={handleConfirmRegistrarReemplazar}
+      />
+
+      {/* 13. MODAL AGREGAR SOFTWARE / LICENCIA */}
+      <AgregarSoftwareModal
+        isOpen={Boolean(agregarSoftwareTarget)}
+        onClose={() => setAgregarSoftwareTarget(null)}
+        equipoId={agregarSoftwareTarget?.equipoId ?? null}
+        sucursalId={agregarSoftwareTarget?.sucursalId}
+        equipoNombre={agregarSoftwareTarget?.equipoNombre}
+        isSubmitting={isSubmitting}
+        onAsignarStock={handleConfirmAsignarSoftwareStock}
+        onRegistrarAsignar={handleConfirmRegistrarAsignarSoftware}
+      />
+
+      {/* 14. MODAL REEMPLAZAR SOFTWARE / LICENCIA */}
+      <ReemplazarSoftwareModal
+        isOpen={Boolean(reemplazarSoftwareTarget)}
+        onClose={() => setReemplazarSoftwareTarget(null)}
+        equipoId={reemplazarSoftwareTarget?.equipoId ?? null}
+        sucursalId={reemplazarSoftwareTarget?.sucursalId}
+        softwareActual={reemplazarSoftwareTarget?.software ?? null}
+        isSubmitting={isSubmitting}
+        onReemplazarStock={handleConfirmReemplazarSoftwareStock}
+        onRegistrarReemplazar={handleConfirmRegistrarReemplazarSoftware}
+      />
+
+      {/* 15. MODAL CONFIRMAR LIBERAR SOFTWARE */}
+      <LiberarSoftwareModal
+        isOpen={Boolean(liberarSoftwareTarget)}
+        onClose={() => setLiberarSoftwareTarget(null)}
+        software={liberarSoftwareTarget?.software ?? null}
+        isSubmitting={isReleasingSoftware}
+        onConfirm={handleConfirmLiberarSoftware}
       />
     </div>
   );

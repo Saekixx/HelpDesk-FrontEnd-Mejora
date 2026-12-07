@@ -62,3 +62,16 @@ export interface SoftwareBovedaResponse {
   licencia_master_key?: string | null;
   software_equipos: SoftwareEquipoAsociado[];
 }
+
+export interface SoftwareOptionItem {
+  id_software: number;
+  nombre_software: string;
+  tipo_licencia?: TipoLicenciaApi;
+  limite_equipos?: number;
+  licencias_usadas?: number;
+}
+
+export interface GetSoftwareOptionsParams {
+  id_sucursal: number;
+  solo_disponibles?: boolean;
+}

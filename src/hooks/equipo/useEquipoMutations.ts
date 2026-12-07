@@ -8,6 +8,10 @@ import {
   registrarInstalarComponente,
   reemplazarComponenteStock,
   registrarReemplazarComponente,
+  asignarSoftwareStock,
+  registrarAsignarSoftware,
+  reemplazarSoftwareStock,
+  registrarReemplazarSoftware,
 } from "@/services/equipos/equipo.service";
 import {
   AssignEquipoDTO,
@@ -16,6 +20,10 @@ import {
   RegistrarInstalarComponenteDTO,
   ReemplazarComponenteStockDTO,
   RegistrarReemplazarComponenteDTO,
+  AsignarSoftwareStockDTO,
+  RegistrarAsignarSoftwareDTO,
+  ReemplazarSoftwareStockDTO,
+  RegistrarReemplazarSoftwareDTO,
 } from "@/types/equipo/equipo.requets.type";
 
 export const useEquipoMutations = () => {
@@ -55,6 +63,7 @@ export const useEquipoMutations = () => {
       "No se pudo cambiar el estado del equipo.",
     );
 
+  // --- HARDWARE ---
   const handleMontarComponenteStock = (
     idEquipo: number | string,
     data: MontarComponenteStockDTO,
@@ -93,6 +102,45 @@ export const useEquipoMutations = () => {
       "No se pudo registrar y reemplazar el componente.",
     );
 
+  // --- SOFTWARE ---
+  const handleAsignarSoftwareStock = (
+    idEquipo: number | string,
+    data: AsignarSoftwareStockDTO,
+  ) =>
+    runMutation(
+      () => asignarSoftwareStock(idEquipo, data),
+      "No se pudo asignar el software desde stock.",
+    );
+
+  const handleRegistrarAsignarSoftware = (
+    idEquipo: number | string,
+    data: RegistrarAsignarSoftwareDTO,
+  ) =>
+    runMutation(
+      () => registrarAsignarSoftware(idEquipo, data),
+      "No se pudo registrar y asignar el software.",
+    );
+
+  const handleReemplazarSoftwareStock = (
+    idEquipo: number | string,
+    idSoftwareEquipos: number | string,
+    data: ReemplazarSoftwareStockDTO,
+  ) =>
+    runMutation(
+      () => reemplazarSoftwareStock(idEquipo, idSoftwareEquipos, data),
+      "No se pudo reemplazar la licencia con stock.",
+    );
+
+  const handleRegistrarReemplazarSoftware = (
+    idEquipo: number | string,
+    idSoftwareEquipos: number | string,
+    data: RegistrarReemplazarSoftwareDTO,
+  ) =>
+    runMutation(
+      () => registrarReemplazarSoftware(idEquipo, idSoftwareEquipos, data),
+      "No se pudo registrar el software y reemplazar la licencia.",
+    );
+
   return {
     crearEquipo: handleCrearEquipo,
     asignarEquipo: handleAsignarEquipo,
@@ -102,6 +150,10 @@ export const useEquipoMutations = () => {
     registrarInstalarComponente: handleRegistrarInstalarComponente,
     reemplazarComponenteStock: handleReemplazarComponenteStock,
     registrarReemplazarComponente: handleRegistrarReemplazarComponente,
+    asignarSoftwareStock: handleAsignarSoftwareStock,
+    registrarAsignarSoftware: handleRegistrarAsignarSoftware,
+    reemplazarSoftwareStock: handleReemplazarSoftwareStock,
+    registrarReemplazarSoftware: handleRegistrarReemplazarSoftware,
     isSubmitting,
     error,
   };

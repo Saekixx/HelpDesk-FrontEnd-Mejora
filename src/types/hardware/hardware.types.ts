@@ -85,3 +85,18 @@ export interface GetHardwareParams {
   page?: number;
   limit?: number;
 }
+
+export interface HardwareOptionItem {
+  id_hardware: number;
+  numero_serie: string;
+  marca_modelo: string;
+  tipo_componente: TipoComponenteApi;
+  estado: EstadoHardwareApi;
+  id_equipo_actual: number | null;
+}
+
+export interface GetHardwareOptionsParams {
+  estado?: EstadoHardwareApi;
+  tipo_componente?: TipoComponenteApi;
+  id_equipo_actual?: number;
+}

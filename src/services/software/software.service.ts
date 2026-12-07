@@ -1,9 +1,11 @@
 import { api } from "@/lib/axios";
 import { ApiResponse, NestedPaginatedResponse } from "@/types/api.types";
 import {
+  GetSoftwareOptionsParams,
   GetSoftwareParams,
   SoftwareBovedaResponse,
   SoftwareItem,
+  SoftwareOptionItem,
 } from "@/types/software/software.type";
 import {
   CreateSoftwareDTO,
@@ -114,4 +116,18 @@ export const toggleSoftwareStatus = async (
 ): Promise<string> => {
   const response = await api.patch<ApiResponse<any>>(`/software/${id}/status`);
   return response.data.message || "Estado actualizado correctamente.";
+};
+
+/**
+ * Obtener opciones reducidas de software disponibles por sucursal
+ * Endpoint: GET /software/options
+ */
+export const getSoftwareOptions = async (
+  params: GetSoftwareOptionsParams,
+): Promise<SoftwareOptionItem[]> => {
+  const response = await api.get<ApiResponse<SoftwareOptionItem[]>>(
+    "/software/options",
+    { params },
+  );
+  return response.data.data || [];
 };

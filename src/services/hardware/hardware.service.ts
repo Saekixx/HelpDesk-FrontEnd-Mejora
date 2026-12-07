@@ -6,9 +6,11 @@ import {
   UpdateHardwareDTO,
 } from "@/types/hardware/hardware.request";
 import {
+  GetHardwareOptionsParams,
   GetHardwareParams,
   HardwareDetailResponse,
   HardwareItem,
+  HardwareOptionItem,
 } from "@/types/hardware/hardware.types";
 
 /**
@@ -76,4 +78,18 @@ export const transitionHardware = async (
     data,
   );
   return response.data;
+};
+
+/**
+ * Obtener opciones reducidas de hardware para selectores
+ * Endpoint: GET /hardware/options
+ */
+export const getHardwareOptions = async (
+  params?: GetHardwareOptionsParams,
+): Promise<HardwareOptionItem[]> => {
+  const response = await api.get<ApiResponse<HardwareOptionItem[]>>(
+    "/hardware/options",
+    { params },
+  );
+  return response.data.data || [];
 };

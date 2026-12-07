@@ -12,6 +12,16 @@ import {
   getZonasOptions,
   getEquiposOptions,
 } from "../services/catalog.service";
+import { getHardwareOptions as fetchHardwareOptionsApi } from "@/services/hardware/hardware.service";
+import { getSoftwareOptions as fetchSoftwareOptionsApi } from "@/services/software/software.service";
+import {
+  GetHardwareOptionsParams,
+  HardwareOptionItem,
+} from "@/types/hardware/hardware.types";
+import {
+  GetSoftwareOptionsParams,
+  SoftwareOptionItem,
+} from "@/types/software/software.type";
 
 export const useCatalogOptions = () => {
   // Listas de opciones para los desplegables
@@ -27,6 +37,20 @@ export const useCatalogOptions = () => {
   );
   const [zonas, setZonas] = useState<SelectOption<number>[]>([]);
   const [equipos, setEquipos] = useState<SelectOption<number>[]>([]);
+
+  // Opciones crudas y select de Hardware / Software
+  const [rawHardwareOptions, setRawHardwareOptions] = useState<
+    HardwareOptionItem[]
+  >([]);
+  const [hardwareOptions, setHardwareOptions] = useState<
+    SelectOption<number>[]
+  >([]);
+  const [rawSoftwareOptions, setRawSoftwareOptions] = useState<
+    SoftwareOptionItem[]
+  >([]);
+  const [softwareOptions, setSoftwareOptions] = useState<
+    SelectOption<number>[]
+  >([]);
 
   // Estados para controlar las dependencias en cascada
   const [selectedClienteId, setSelectedClienteId] = useState<number | null>(
@@ -53,6 +77,10 @@ export const useCatalogOptions = () => {
     useState<boolean>(false);
   const [loadingZonas, setLoadingZonas] = useState<boolean>(false);
   const [loadingEquipos, setLoadingEquipos] = useState<boolean>(false);
+  const [loadingHardwareOptions, setLoadingHardwareOptions] =
+    useState<boolean>(false);
+  const [loadingSoftwareOptions, setLoadingSoftwareOptions] =
+    useState<boolean>(false);
 
   // 1. Cargar catálogos independientes al montar (Roles, Clientes y Planes)
   useEffect(() => {
@@ -300,7 +328,76 @@ export const useCatalogOptions = () => {
     };
   }, []);
 
-  // Memorizamos el objeto loading para evitar renderizados innecesarios
+  // 8. Consultar opciones reducidas de hardware (GET /hardware/options)
+  const getHardwareOptions = useCallback(
+    async (params?: GetHardwareOptionsParams) => {
+      setLoadingHardwareOptions(true);
+      try {
+        const data = await fetchHardwareOptionsApi(params);
+        setRawHardwareOptions(data);
+        const mapped: SelectOption<number>[] = data.map((item) => ({
+          value: item.id_hardware,
+          label: `${item.marca_modelo} · SN: ${item.numero_serie}`,
+        }));
+        setHardwareOptions(mapped);
+        return data;
+      } catch (error) {
+        console.error("Error al cargar opciones de hardware", error);
+        setRawHardwareOptions([]);
+        setHardwareOptions([]);
+        return [];
+      } finally {
+        setLoadingHardwareOptions(false);
+      }
+    },
+    [],
+  );
+
+  // 9. Consultar opciones reducidas de software por sucursal (GET /software/options)
+  const getSoftwareOptions = useCallback(
+    async (params: GetSoftwareOptionsParams) => {
+      if (!params?.id_sucursal) {
+        setRawSoftwareOptions([]);
+        setSoftwareOptions([]);
+        return [];
+      }
+
+      setLoadingSoftwareOptions(true);
+      try {
+        const data = await fetchSoftwareOptionsApi({
+          id_sucursal: params.id_sucursal,
+          solo_disponibles: params.solo_disponibles ?? true,
+        });
+        const list = Array.isArray(data) ? data : [];
+        setRawSoftwareOptions(list);
+        const mapped: SelectOption<number>[] = list.map((item: any) => {
+          const idVal = item.id ?? item.id_software;
+          const nameVal = item.nombre ?? item.nombre_software ?? "Software";
+          const usadas = item.licencias_usadas;
+          const limite = item.limite_equipos;
+
+          return {
+            value: Number(idVal),
+            label:
+              typeof usadas === "number" && typeof limite === "number"
+                ? `${nameVal} (${usadas}/${limite})`
+                : nameVal,
+          };
+        });
+        setSoftwareOptions(mapped);
+        return list;
+      } catch (error) {
+        console.error("Error al cargar opciones de software", error);
+        setRawSoftwareOptions([]);
+        setSoftwareOptions([]);
+        return [];
+      } finally {
+        setLoadingSoftwareOptions(false);
+      }
+    },
+    [],
+  );
+
   const loading = useMemo(
     () => ({
       roles: loadingRoles,
@@ -313,6 +410,8 @@ export const useCatalogOptions = () => {
       soportesInsitu: loadingSoportesInsitu,
       zonas: loadingZonas,
       equipos: loadingEquipos,
+      hardwareOptions: loadingHardwareOptions,
+      softwareOptions: loadingSoftwareOptions,
     }),
     [
       loadingRoles,
@@ -325,11 +424,12 @@ export const useCatalogOptions = () => {
       loadingSoportesInsitu,
       loadingZonas,
       loadingEquipos,
+      loadingHardwareOptions,
+      loadingSoftwareOptions,
     ],
   );
 
   return {
-    // Listas
     roles,
     clientes,
     sucursales,
@@ -340,17 +440,19 @@ export const useCatalogOptions = () => {
     soportesInsitu,
     zonas,
     equipos,
-
-    // Métodos para cargar u obtener datos específicos
+    hardwareOptions,
+    rawHardwareOptions,
+    softwareOptions,
+    rawSoftwareOptions,
     getSoportesOptions,
     getSoportesInsituOptions,
+    getHardwareOptions,
+    getSoftwareOptions,
     setSoportesInsitu,
     setSelectedClienteId,
     setSelectedSucursalId,
     setSelectedAreaId,
     setSelectedTrabajadorId,
-
-    // Estados de carga
     loading,
   };
 };
