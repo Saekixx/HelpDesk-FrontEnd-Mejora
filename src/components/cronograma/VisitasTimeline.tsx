@@ -8,6 +8,7 @@ import {
   Wrench,
   CheckCircle2,
   Loader2,
+  CalendarX2,
 } from "lucide-react";
 import { CitaSoporteListItem } from "@/types/cita/cita-soporte.type";
 
@@ -16,6 +17,14 @@ interface VisitasTimelineProps {
   selectedDate: Date;
   isLoading?: boolean;
   onViewDetail: (idCita: number) => void;
+  /** Indica si el listado está acotado a una fecha concreta. */
+  dateFilterActive?: boolean;
+  /** Fecha activa en formato YYYY-MM-DD (cuando `dateFilterActive` es true). */
+  activeDate?: string | null;
+  /** Total de citas del filtro actual (puede ser mayor que la página visible). */
+  total?: number;
+  /** Quita el filtro de día y vuelve a mostrar todas las citas. */
+  onClearDateFilter?: () => void;
 }
 
 const formatTimeRange = (horaInicio: string, horaFin: string) => {
@@ -40,6 +49,10 @@ export const VisitasTimeline = ({
   selectedDate,
   isLoading = false,
   onViewDetail,
+  dateFilterActive = false,
+  activeDate,
+  total,
+  onClearDateFilter,
 }: VisitasTimelineProps) => {
   const getEstadoBadge = (estado: string) => {
     switch (estado.toLowerCase()) {
@@ -88,14 +101,40 @@ export const VisitasTimeline = ({
   return (
     <div className="space-y-4">
       <Card className="rounded-2xl border-slate-200/80 shadow-xs">
-        <CardContent className="p-4 flex items-center justify-between">
-          <h2 className="text-sm font-extrabold text-slate-900 capitalize">
-            Jornada Operativa • {formattedDateString}
-          </h2>
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
-            {citas.length}{" "}
-            {citas.length === 1 ? "Cita Programada" : "Citas Programadas"}
-          </span>
+        <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap">
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-extrabold text-slate-900 capitalize">
+              {dateFilterActive
+                ? `Citas del día • ${activeDate ?? formattedDateString}`
+                : "Todas las citas programadas"}
+            </h2>
+            <p className="text-[11px] text-slate-400 font-medium">
+              {dateFilterActive
+                ? "Filtro por una fecha específica"
+                : "Sin restricción de fecha"}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
+              {total ?? citas.length}{" "}
+              {(total ?? citas.length) === 1
+                ? "Cita Programada"
+                : "Citas Programadas"}
+            </span>
+
+            {dateFilterActive && onClearDateFilter && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onClearDateFilter}
+                className="h-8 px-3 text-xs font-bold text-slate-700 bg-white border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer"
+              >
+                <CalendarX2 className="mr-1.5 h-3.5 w-3.5" />
+                Ver todas
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -109,7 +148,9 @@ export const VisitasTimeline = ({
       ) : citas.length === 0 ? (
         <Card className="rounded-2xl border-slate-200/80 shadow-xs">
           <CardContent className="p-10 text-center text-xs font-semibold text-slate-400">
-            No hay citas de soporte registradas para los filtros seleccionados.
+            {dateFilterActive
+              ? "No hay citas de soporte para la fecha seleccionada."
+              : "No hay citas de soporte registradas para los filtros seleccionados."}
           </CardContent>
         </Card>
       ) : (

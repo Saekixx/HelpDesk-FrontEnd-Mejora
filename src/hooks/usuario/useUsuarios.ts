@@ -6,7 +6,13 @@ import {
 import { UsuarioItem, GetUsuariosParams } from "@/types/usuario/usuario.types";
 import { EstadisticaUsuarios } from "@/types/usuario/estadistica.type";
 
-export const useUsuarios = () => {
+interface UseUsuariosOptions {
+  initialParams?: GetUsuariosParams;
+}
+
+export const useUsuarios = (options?: UseUsuariosOptions) => {
+  const initialParams = options?.initialParams;
+
   // Estado para las estadísticas de usuarios
   const [estadisticas, setEstadisticas] = useState<EstadisticaUsuarios | null>(
     null,
@@ -36,6 +42,7 @@ export const useUsuarios = () => {
   const [queryParams, setQueryParams] = useState<GetUsuariosParams>({
     page: 1,
     limit: 10,
+    ...(initialParams || {}),
   });
 
   const [usuarios, setUsuarios] = useState<UsuarioItem[]>([]);
@@ -124,7 +131,7 @@ export const useUsuarios = () => {
   };
 
   const resetQuery = () => {
-    setQueryParams({ page: 1, limit: 10 });
+    setQueryParams({ page: 1, limit: 10, ...(initialParams || {}) });
   };
 
   return {

@@ -1,4 +1,4 @@
-import { User, UserDetail } from "./user.type";
+import type { User, UserDetail } from "./user.type";
 
 export interface AuthData {
   token: string;

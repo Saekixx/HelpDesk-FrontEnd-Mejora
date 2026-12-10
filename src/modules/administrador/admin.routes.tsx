@@ -27,7 +27,7 @@ export const AdminRoutes = () => {
       <Route path="software" element={<SoftwarePage />} />
       <Route path="planes" element={<PlanesPage />} />
       <Route path="tickets" element={<TicketPage />} />
-      <Route path="/tickets/:id" element={<TicketDetailPage />} />
+      <Route path="tickets/:id" element={<TicketDetailPage />} />
       <Route path="cronograma-citas" element={<CronogramaCitasPage />} />
 
       <Route path="perfil" element={<PerfilPage />} />

@@ -18,8 +18,6 @@ import EmpresaRoutes from "@/modules/cliente_empresa/empresa.routes";
 import RemotoRoutes from "@/modules/soporte_remoto/remoto.routes";
 import InsituRoutes from "@/modules/soporte_insitu/insitu.routes";
 
-
-
 export const AppRouter = () => {
   return (
     <Routes>
@@ -32,15 +30,49 @@ export const AppRouter = () => {
       {/* Rutas protegidas dentro del Layout */}
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
-          <Route path={`${ROLE_BASE_PATH.ADMINISTRADOR}/*`} element={<AdminRoutes />} />
+          <Route element={<ProtectedRoute allowedRoles={["ADMINISTRADOR"]} />}>
+            <Route
+              path={`${ROLE_BASE_PATH.ADMINISTRADOR}/*`}
+              element={<AdminRoutes />}
+            />
+          </Route>
 
-          <Route path={`${ROLE_BASE_PATH.SOPORTE_TECNICO}/*`} element={<RemotoRoutes />} />
-          <Route path={`${ROLE_BASE_PATH.SOPORTE_INSITU}/*`} element={<InsituRoutes />} />
+          <Route element={<ProtectedRoute allowedRoles={["SOPORTE_REMOTO"]} />}>
+            <Route
+              path={`${ROLE_BASE_PATH.SOPORTE_REMOTO}/*`}
+              element={<RemotoRoutes />}
+            />
+          </Route>
 
-          <Route path={`${ROLE_BASE_PATH.CLIENTE_EMPRESA}/*`} element={<EmpresaRoutes />} />
-          <Route path={`${ROLE_BASE_PATH.CLIENTE_SUCURSAL}/*`} element={<SucursalRoutes />} />
-          <Route path={`${ROLE_BASE_PATH.CLIENTE_TRABAJADOR}/*`} element={<TrabajadorRoutes />} />
-          
+          <Route element={<ProtectedRoute allowedRoles={["SOPORTE_INSITU"]} />}>
+            <Route
+              path={`${ROLE_BASE_PATH.SOPORTE_INSITU}/*`}
+              element={<InsituRoutes />}
+            />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["CLIENTE_EMPRESA"]} />}>
+            <Route
+              path={`${ROLE_BASE_PATH.CLIENTE_EMPRESA}/*`}
+              element={<EmpresaRoutes />}
+            />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={["CLIENTE_SUCURSAL"]} />}>
+            <Route
+              path={`${ROLE_BASE_PATH.CLIENTE_SUCURSAL}/*`}
+              element={<SucursalRoutes />}
+            />
+          </Route>
+
+          <Route
+            element={<ProtectedRoute allowedRoles={["CLIENTE_TRABAJADOR"]} />}
+          >
+            <Route
+              path={`${ROLE_BASE_PATH.CLIENTE_TRABAJADOR}/*`}
+              element={<TrabajadorRoutes />}
+            />
+          </Route>
         </Route>
       </Route>
 

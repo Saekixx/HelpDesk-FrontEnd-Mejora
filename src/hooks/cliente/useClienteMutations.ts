@@ -8,27 +8,37 @@ import {
   CrearClientePayload,
   ActualizarClientePayload,
 } from "@/types/cliente/cliente.request.type";
+import {
+  createMutationError,
+  getMutationErrorMessage,
+} from "@/lib/mutation-error";
 
-export const useClienteMutations = () => {
+export const useClienteMutations = (onSuccess?: () => void) => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   // CREAR CLIENTE (ATÓMICO)
-  const handleCrear = useCallback(async (data: CrearClientePayload) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      const response = await crearCliente(data);
-      return response.data;
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message || "Error al crear la empresa cliente.";
-      setError(msg);
-      throw new Error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  const handleCrear = useCallback(
+    async (data: CrearClientePayload) => {
+      setIsSubmitting(true);
+      setError(null);
+      try {
+        const response = await crearCliente(data);
+        onSuccess?.();
+        return response.data;
+      } catch (err: unknown) {
+        const msg = getMutationErrorMessage(
+          err,
+          "Error al crear la empresa cliente.",
+        );
+        setError(msg);
+        throw createMutationError(msg, err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [onSuccess],
+  );
 
   // ACTUALIZAR CLIENTE
   const handleActualizar = useCallback(
@@ -37,37 +47,44 @@ export const useClienteMutations = () => {
       setError(null);
       try {
         const response = await actualizarCliente(id, data);
+        onSuccess?.();
         return response.data;
-      } catch (err: any) {
-        const msg =
-          err?.response?.data?.message ||
-          "Error al actualizar los datos del cliente.";
+      } catch (err: unknown) {
+        const msg = getMutationErrorMessage(
+          err,
+          "Error al actualizar los datos del cliente.",
+        );
         setError(msg);
-        throw new Error(msg);
+        throw createMutationError(msg, err);
       } finally {
         setIsSubmitting(false);
       }
     },
-    [],
+    [onSuccess],
   );
 
   // TOGGLE STATUS
-  const handleToggleStatus = useCallback(async (id: number) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      const message = await toggleClienteStatus(id);
-      return message;
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        "Error al cambiar el estado del cliente.";
-      setError(msg);
-      throw new Error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  const handleToggleStatus = useCallback(
+    async (id: number) => {
+      setIsSubmitting(true);
+      setError(null);
+      try {
+        const message = await toggleClienteStatus(id);
+        onSuccess?.();
+        return message;
+      } catch (err: unknown) {
+        const msg = getMutationErrorMessage(
+          err,
+          "Error al cambiar el estado del cliente.",
+        );
+        setError(msg);
+        throw createMutationError(msg, err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [onSuccess],
+  );
 
   return {
     crearCliente: handleCrear,

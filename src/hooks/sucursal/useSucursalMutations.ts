@@ -5,26 +5,37 @@ import {
   toggleSucursalStatus,
 } from "@/services/sucursales/sucursal.service";
 import { SucursalRequest } from "@/types/sucursal/sucursal.request.type";
+import {
+  createMutationError,
+  getMutationErrorMessage,
+} from "@/lib/mutation-error";
 
-export const useSucursalMutations = () => {
+export const useSucursalMutations = (onSuccess?: () => void) => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   // CREAR
-  const handleCrear = useCallback(async (data: SucursalRequest) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      const response = await crearSucursal(data);
-      return response.data;
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || "Error al crear la sucursal.";
-      setError(msg);
-      throw new Error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  const handleCrear = useCallback(
+    async (data: SucursalRequest) => {
+      setIsSubmitting(true);
+      setError(null);
+      try {
+        const response = await crearSucursal(data);
+        onSuccess?.();
+        return response.data;
+      } catch (err: unknown) {
+        const msg = getMutationErrorMessage(
+          err,
+          "Error al crear la sucursal.",
+        );
+        setError(msg);
+        throw createMutationError(msg, err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [onSuccess],
+  );
 
   // ACTUALIZAR / EDITAR
   const handleActualizar = useCallback(
@@ -33,36 +44,44 @@ export const useSucursalMutations = () => {
       setError(null);
       try {
         const response = await actualizarSucursal(id, data);
+        onSuccess?.();
         return response.data;
-      } catch (err: any) {
-        const msg =
-          err?.response?.data?.message || "Error al actualizar la sucursal.";
+      } catch (err: unknown) {
+        const msg = getMutationErrorMessage(
+          err,
+          "Error al actualizar la sucursal.",
+        );
         setError(msg);
-        throw new Error(msg);
+        throw createMutationError(msg, err);
       } finally {
         setIsSubmitting(false);
       }
     },
-    [],
+    [onSuccess],
   );
 
   // CAMBIAR ESTADO (ACTIVAR / DESACTIVAR)
-  const handleToggleStatus = useCallback(async (id: number) => {
-    setIsSubmitting(true);
-    setError(null);
-    try {
-      const message = await toggleSucursalStatus(id);
-      return message;
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message ||
-        "Error al cambiar el estado de la sucursal.";
-      setError(msg);
-      throw new Error(msg);
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, []);
+  const handleToggleStatus = useCallback(
+    async (id: number) => {
+      setIsSubmitting(true);
+      setError(null);
+      try {
+        const message = await toggleSucursalStatus(id);
+        onSuccess?.();
+        return message;
+      } catch (err: unknown) {
+        const msg = getMutationErrorMessage(
+          err,
+          "Error al cambiar el estado de la sucursal.",
+        );
+        setError(msg);
+        throw createMutationError(msg, err);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [onSuccess],
+  );
 
   return {
     crearSucursal: handleCrear,

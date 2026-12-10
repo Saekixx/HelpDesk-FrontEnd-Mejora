@@ -1,20 +1,8 @@
 import { ColumnDef } from "@/types/table";
+import type { TrabajadorTicketItem } from "@/types/ticket/ticket.type";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Monitor, MessageSquare, Clock } from "lucide-react";
-
-export interface TrabajadorTicketItem {
-  id_ticket: string;
-  codigo_ticket: string;
-  asunto: string;
-  detalle: string;
-  tipo_equipo: string;
-  modelo_equipo: string;
-  serial_equipo: string;
-  asignado_a: string | null;
-  avatar_asignado?: string;
-  estado: string;
-}
 
 interface TrabajadorTicketsColumnsProps {
   onOpenChat: (item: TrabajadorTicketItem) => void;
@@ -53,7 +41,10 @@ export const getTrabajadorTicketsColumns = ({
     key: "ticket_asunto",
     header: "TICKET / ASUNTO",
     render: (item) => (
-      <div className="space-y-1 py-1">
+      <div
+        className="space-y-1 py-1 cursor-pointer"
+        onClick={() => onViewDetail(item)}
+      >
         <div className="flex items-center gap-2">
           <span className="font-extrabold text-[#ff5722] text-xs">
             {item.codigo_ticket}

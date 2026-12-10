@@ -14,12 +14,12 @@ import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useCatalogOptions } from "@/shared/hooks/useCatalogOptions";
-import {
-  getTicketsColumns,
-  TicketItem,
-} from "@/modules/administrador/components/ticket/TicketsColumns";
+import { getTicketsColumns } from "@/modules/administrador/components/ticket/TicketsColumns";
 import { useTickets } from "@/hooks/ticket/useTickets";
-import { TicketListItem } from "@/types/ticket/ticket.type";
+import {
+  TicketListItem,
+  TicketTableItem,
+} from "@/types/ticket/ticket.type";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/useAuth";
 
@@ -58,9 +58,6 @@ function TicketsPage() {
     number | null
   >(null);
 
-  // Estado local temporal para acumular los filtros antes de presionar el botón "Filtrar"
-  const [pendingFilters, setPendingFilters] = useState<Record<string, any>>({});
-
   useEffect(() => {
     setSelectedClienteId(selectedEmpresaFilter);
     setSelectedSucursalFilter(null);
@@ -83,7 +80,7 @@ function TicketsPage() {
   }, [activeTab]);
 
   // 2. Mapeador de TicketListItem de la API al formato TicketItem de la tabla
-  const mappedTickets: TicketItem[] = tickets.map((t: TicketListItem) => {
+  const mappedTickets: TicketTableItem[] = tickets.map((t: TicketListItem) => {
     const nombreSoporte = t.soporte
       ? `${t.soporte.nombre} ${t.soporte.apellido}`
       : null;
@@ -108,15 +105,15 @@ function TicketsPage() {
       area: t.area?.nombre || "General",
       asignado_a: nombreSoporte,
       avatar_asignado: inicialesSoporte,
-      estado: t.estado.toUpperCase() as any,
+      estado: t.estado.toUpperCase() as TicketTableItem["estado"],
     };
   });
 
-  const handleActionClick = (item: TicketItem) => {
+  const handleActionClick = (item: TicketTableItem) => {
     toast.info(`Acción ejecutada para el ticket ${item.codigo_ticket}`);
   };
 
-  const handleOpenChat = (item: TicketItem) => {
+  const handleOpenChat = (item: TicketTableItem) => {
     navigate(`/admin/tickets/${item.id_ticket}`, { state: { ticket: item } });
   };
 
@@ -211,11 +208,10 @@ function TicketsPage() {
             const sucursalId = value && value !== "all" ? Number(value) : null;
             setSelectedSucursalFilter(sucursalId);
           }
-          setPendingFilters((prev) => ({ ...prev, [key]: value }));
         }}
         onApplyFilters={(filters) => {
           // AQUÍ ES DONDE REALMENTE SE APLICA LA BÚSQUEDA AL PRESIONAR EL BOTÓN FILTRAR
-          const formattedFilters: Record<string, any> = {};
+          const formattedFilters: Record<string, unknown> = {};
 
           Object.entries(filters).forEach(([key, val]) => {
             if (
@@ -240,7 +236,6 @@ function TicketsPage() {
         onResetFilters={() => {
           setSelectedEmpresaFilter(null);
           setSelectedSucursalFilter(null);
-          setPendingFilters({});
           resetQuery();
           toast.info("Filtros restablecidos");
         }}

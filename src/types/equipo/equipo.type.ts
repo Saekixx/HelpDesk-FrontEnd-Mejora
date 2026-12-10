@@ -49,6 +49,18 @@ export interface EquipoBackendItem {
   trabajador?: EquipoTrabajadorRel | null;
 }
 
+// Modelo de presentación (view-model) usado por la tabla de equipos.
+// Se mantiene separado de `EquipoBackendItem` porque agrega campos calculados.
+export interface EquipoTableItem {
+  id_equipo: string;
+  tag: string;
+  modelo_equipo: string;
+  asignado_a: string;
+  detalles_asignacion: string;
+  is_assigned: boolean;
+  estado: "Activo" | "En Almacén" | "En Mantenimiento" | "Baja";
+}
+
 export interface GetEquiposParams {
   search?: string;
   id_cliente?: number;

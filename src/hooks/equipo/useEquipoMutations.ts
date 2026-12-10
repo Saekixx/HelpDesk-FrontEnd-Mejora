@@ -25,8 +25,12 @@ import {
   ReemplazarSoftwareStockDTO,
   RegistrarReemplazarSoftwareDTO,
 } from "@/types/equipo/equipo.requets.type";
+import {
+  createMutationError,
+  getMutationErrorMessage,
+} from "@/lib/mutation-error";
 
-export const useEquipoMutations = () => {
+export const useEquipoMutations = (onSuccess?: () => void) => {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,12 +41,13 @@ export const useEquipoMutations = () => {
     setIsSubmitting(true);
     setError(null);
     try {
-      return await fn();
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.message || err?.message || fallbackMessage;
+      const result = await fn();
+      onSuccess?.();
+      return result;
+    } catch (err: unknown) {
+      const msg = getMutationErrorMessage(err, fallbackMessage);
       setError(msg);
-      throw err;
+      throw createMutationError(msg, err);
     } finally {
       setIsSubmitting(false);
     }

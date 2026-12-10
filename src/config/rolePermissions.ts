@@ -1,14 +1,36 @@
 // src/config/rolePermissions.ts
-import { PERMISSIONS } from "./permissions";
-import type { Permission } from "./permissions";
+// Matriz de permisos por rol. Este archivo es autónomo: no depende de un
+// catálogo externo de permisos (el antiguo ./permissions no existía).
 
-// Lista exacta de roles recibidos del backend
-export type Role =
-  | "ADMINISTRADOR"
-  | "SOPORTE_REMOTO"
-  | "SOPORTE_INSITU"
-  | "CLIENTE_EMPRESA"
-  | "CLIENTE_SUCURSAL";
+import type { Role } from "@/types/roles";
+
+export const PERMISSIONS = {
+  USERS_READ: "USERS_READ",
+  USERS_CREATE_EMPLOYEE: "USERS_CREATE_EMPLOYEE",
+  USERS_ASSIGN_ROLE: "USERS_ASSIGN_ROLE",
+  USERS_TOGGLE_STATUS: "USERS_TOGGLE_STATUS",
+  CLIENTS_READ: "CLIENTS_READ",
+  CLIENTS_CREATE: "CLIENTS_CREATE",
+  CLIENTS_UPDATE: "CLIENTS_UPDATE",
+  CLIENTS_UPDATE_CONTRACT: "CLIENTS_UPDATE_CONTRACT",
+  EQUIPMENT_READ: "EQUIPMENT_READ",
+  EQUIPMENT_CREATE: "EQUIPMENT_CREATE",
+  EQUIPMENT_ASSIGN: "EQUIPMENT_ASSIGN",
+  EQUIPMENT_DELETE: "EQUIPMENT_DELETE",
+  HARDWARE_INSTALL: "HARDWARE_INSTALL",
+  SOFTWARE_INSTALL: "SOFTWARE_INSTALL",
+  TICKETS_READ: "TICKETS_READ",
+  TICKETS_CREATE: "TICKETS_CREATE",
+  TICKETS_ASSIGN: "TICKETS_ASSIGN",
+  TICKETS_TRANSFER: "TICKETS_TRANSFER",
+  TICKETS_RESOLVE: "TICKETS_RESOLVE",
+  TICKETS_METRICS: "TICKETS_METRICS",
+  APPOINTMENTS_READ: "APPOINTMENTS_READ",
+  APPOINTMENTS_CREATE: "APPOINTMENTS_CREATE",
+  APPOINTMENTS_CANCEL: "APPOINTMENTS_CANCEL",
+} as const;
+
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   ADMINISTRADOR: [
@@ -72,4 +94,22 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     PERMISSIONS.TICKETS_CREATE,
     PERMISSIONS.APPOINTMENTS_READ,
   ],
+
+  CLIENTE_TRABAJADOR: [
+    PERMISSIONS.EQUIPMENT_READ,
+    PERMISSIONS.TICKETS_READ,
+    PERMISSIONS.TICKETS_CREATE,
+    PERMISSIONS.APPOINTMENTS_READ,
+  ],
 };
+
+export const hasPermission = (
+  role: Role | null | undefined,
+  permission: Permission,
+): boolean => {
+  if (!role) return false;
+  return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
+};
+
+// Compatibilidad: algunos imports históricos esperan `Role` desde aquí.
+export type { Role };

@@ -13,16 +13,18 @@ import {
   CalendarDays,
   LucideIcon,
 } from "lucide-react";
+import type { Role } from "@/types/roles";
 
 // Interfaz para los elementos de navegación
 export interface NavItem {
   title: string;
   path: string;
   icon: LucideIcon;
-  roles: string[];
+  roles: Role[];
 }
 
-// Definición del menú de navegación con rutas y roles permitidos
+// Definición del menú de navegación con rutas y roles permitidos.
+// Los roles usan siempre el nombre canónico del frontend (SOPORTE_REMOTO).
 export const NAVIGATION_MENU: NavItem[] = [
   {
     title: "Dashboard",
@@ -30,7 +32,7 @@ export const NAVIGATION_MENU: NavItem[] = [
     icon: LayoutGrid,
     roles: [
       "ADMINISTRADOR",
-      "SOPORTE_TECNICO",
+      "SOPORTE_REMOTO",
       "SOPORTE_INSITU",
       "CLIENTE_EMPRESA",
       "CLIENTE_SUCURSAL",
@@ -41,19 +43,14 @@ export const NAVIGATION_MENU: NavItem[] = [
     title: "Usuarios",
     path: "/usuarios",
     icon: User,
-    roles: [
-      "ADMINISTRADOR",
-      "SOPORTE_REMOTO",
-      "SOPORTE_INSITU",
-      "CLIENTE_EMPRESA",
-      "CLIENTE_SUCURSAL",
-    ],
+    // Solo los módulos que ya exponen la ruta `usuarios`.
+    roles: ["ADMINISTRADOR", "CLIENTE_EMPRESA", "CLIENTE_SUCURSAL"],
   },
   {
     title: "Clientes",
     path: "/clientes",
     icon: Users,
-    roles: ["ADMINISTRADOR", "SOPORTE_REMOTO", "SOPORTE_INSITU"],
+    roles: ["ADMINISTRADOR"],
   },
   {
     title: "Sucursales",
@@ -71,12 +68,11 @@ export const NAVIGATION_MENU: NavItem[] = [
     title: "Equipos",
     path: "/equipos",
     icon: Laptop,
+    // Solo los módulos que ya exponen la ruta `equipos`.
     roles: [
       "ADMINISTRADOR",
-      "SOPORTE_TECNICO",
+      "SOPORTE_REMOTO",
       "SOPORTE_INSITU",
-      "CLIENTE_EMPRESA",
-      "CLIENTE_SUCURSAL",
       "CLIENTE_TRABAJADOR",
     ],
   },
@@ -84,23 +80,13 @@ export const NAVIGATION_MENU: NavItem[] = [
     title: "Hardware",
     path: "/hardware",
     icon: Cpu,
-    roles: [
-      "ADMINISTRADOR",
-      "SOPORTE_REMOTO",
-      "SOPORTE_INSITU",
-      "SOPORTE_TECNICO",
-    ],
+    roles: ["ADMINISTRADOR", "SOPORTE_REMOTO", "SOPORTE_INSITU"],
   },
   {
     title: "Software",
     path: "/software",
     icon: Boxes,
-    roles: [
-      "ADMINISTRADOR",
-      "SOPORTE_REMOTO",
-      "SOPORTE_INSITU",
-      "SOPORTE_TECNICO",
-    ],
+    roles: ["ADMINISTRADOR", "SOPORTE_REMOTO", "SOPORTE_INSITU"],
   },
   {
     title: "Planes",
@@ -112,25 +98,18 @@ export const NAVIGATION_MENU: NavItem[] = [
     title: "Tickets",
     path: "/tickets",
     icon: Ticket,
-    roles: [
-      "ADMINISTRADOR",
-      "SOPORTE_TECNICO",
-      "SOPORTE_INSITU",
-      "CLIENTE_EMPRESA",
-      "CLIENTE_SUCURSAL",
-      "CLIENTE_TRABAJADOR",
-    ],
+    // Solo los módulos que ya exponen la ruta `tickets`.
+    roles: ["ADMINISTRADOR", "SOPORTE_REMOTO", "CLIENTE_TRABAJADOR"],
   },
   {
     title: "Cronograma de Citas",
     path: "/cronograma-citas",
     icon: CalendarDays,
+    // Solo los módulos que ya exponen la ruta `cronograma-citas`.
     roles: [
       "ADMINISTRADOR",
-      "SOPORTE_TECNICO",
+      "SOPORTE_REMOTO",
       "SOPORTE_INSITU",
-      "CLIENTE_EMPRESA",
-      "CLIENTE_SUCURSAL",
       "CLIENTE_TRABAJADOR",
     ],
   },

@@ -1,4 +1,5 @@
 import { ColumnDef } from "@/types/table";
+import type { SoftwareTableItem } from "@/types/software/software.type";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,25 +13,10 @@ import {
   Cloud,
 } from "lucide-react";
 
-export interface SoftwareItem {
-  id_software: string;
-  nombre_software: string;
-  categoria: string;
-  empresa_cliente: string;
-  tipo_modelo: string;
-  usados: number;
-  total_cupos: number;
-  libres: number;
-  porcentaje: number;
-  proveedor: string;
-  vigencia: string;
-  estado: "Activo" | "Próximo a vencer" | "Cupo Lieno";
-}
-
 interface SoftwareColumnsProps {
-  onViewDetail: (item: SoftwareItem) => void;
-  onEdit: (item: SoftwareItem) => void;
-  onManageLicenses: (item: SoftwareItem) => void;
+  onViewDetail: (item: SoftwareTableItem) => void;
+  onEdit: (item: SoftwareTableItem) => void;
+  onManageLicenses: (item: SoftwareTableItem) => void;
 }
 
 // Icono según la categoría del software
@@ -77,7 +63,7 @@ export const getSoftwareColumns = ({
   onViewDetail,
   onEdit,
   onManageLicenses,
-}: SoftwareColumnsProps): ColumnDef<SoftwareItem>[] => [
+}: SoftwareColumnsProps): ColumnDef<SoftwareTableItem>[] => [
   {
     key: "software_categoria",
     header: "SOFTWARE Y CATEGORÍA",

@@ -9,6 +9,7 @@ import {
   GetCitasSoporteParams,
 } from "@/types/cita/cita-soporte.type";
 import { toast } from "sonner";
+import { getMutationErrorMessage } from "@/lib/mutation-error";
 
 export const useCitasSoporte = (initialParams?: GetCitasSoporteParams) => {
   const [params, setParams] = useState<GetCitasSoporteParams>({
@@ -36,18 +37,23 @@ export const useCitasSoporte = (initialParams?: GetCitasSoporteParams) => {
         const res = await getCitasSoporte(queryParams);
         const list = Array.isArray(res?.data) ? res.data : [];
         const meta = res?.meta;
+        const totalPages = Math.max(
+          1,
+          Number(res?.totalPages ?? meta?.totalPages ?? 1) || 1,
+        );
 
         setCitas(list);
         setPagination({
           total: res?.total ?? meta?.total ?? list.length,
           page: res?.page ?? meta?.page ?? queryParams.page ?? 1,
           limit: res?.limit ?? meta?.limit ?? queryParams.limit ?? 10,
-          totalPages: res?.totalPages ?? meta?.totalPages ?? 1,
+          totalPages,
         });
-      } catch (err: any) {
-        const message =
-          err?.response?.data?.message ||
-          "No se pudieron obtener las citas de soporte.";
+      } catch (err: unknown) {
+        const message = getMutationErrorMessage(
+          err,
+          "No se pudieron obtener las citas de soporte.",
+        );
         setError(message);
         toast.error(message);
       } finally {
@@ -58,15 +64,28 @@ export const useCitasSoporte = (initialParams?: GetCitasSoporteParams) => {
   );
 
   useEffect(() => {
+    // Patrón canónico de los hooks de listado del proyecto.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchCitas();
   }, [fetchCitas]);
 
   const updateParams = (newParams: Partial<GetCitasSoporteParams>) => {
-    setParams((prev) => ({
-      ...prev,
-      ...newParams,
-      page: newParams.page ?? 1,
-    }));
+    setParams((prev) => {
+      const next: Record<string, unknown> = { ...prev };
+
+      // Una clave enviada como undefined/null/"" significa "quitar este filtro":
+      // se elimina del estado para que nunca viaje en la siguiente consulta.
+      Object.entries(newParams).forEach(([key, value]) => {
+        if (value === undefined || value === null || value === "") {
+          delete next[key];
+        } else {
+          next[key] = value;
+        }
+      });
+
+      next.page = newParams.page ?? 1;
+      return next as GetCitasSoporteParams;
+    });
   };
 
   return {
@@ -97,10 +116,11 @@ export const useCitaSoporteDetail = (id?: number | string | null) => {
     try {
       const data = await getCitaSoporteById(id);
       setCita(data);
-    } catch (err: any) {
-      const message =
-        err?.response?.data?.message ||
-        "No se pudo obtener el detalle de la cita.";
+    } catch (err: unknown) {
+      const message = getMutationErrorMessage(
+        err,
+        "No se pudo obtener el detalle de la cita.",
+      );
       setError(message);
       toast.error(message);
     } finally {
@@ -109,6 +129,8 @@ export const useCitaSoporteDetail = (id?: number | string | null) => {
   }, [id]);
 
   useEffect(() => {
+    // Patrón canónico de los hooks de detalle del proyecto.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDetail();
   }, [fetchDetail]);
 

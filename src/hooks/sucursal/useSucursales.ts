@@ -11,10 +11,17 @@ import {
   SucursalesEstadisticas,
 } from "@/types/sucursal/sucursal.types";
 
-export const useSucursales = () => {
+interface UseSucursalesOptions {
+  initialParams?: GetSucursalesParams;
+}
+
+export const useSucursales = (options?: UseSucursalesOptions) => {
+  const initialParams = options?.initialParams;
+
   const [queryParams, setQueryParams] = useState<GetSucursalesParams>({
     page: 1,
     limit: 10,
+    ...(initialParams || {}),
   });
 
   const [sucursales, setSucursales] = useState<SucursalListItem[]>([]);
@@ -151,7 +158,7 @@ export const useSucursales = () => {
   };
 
   const resetQuery = () => {
-    setQueryParams({ page: 1, limit: 10 });
+    setQueryParams({ page: 1, limit: 10, ...(initialParams || {}) });
   };
 
   return {

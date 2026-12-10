@@ -80,6 +80,48 @@ export interface TicketListItem {
   soporte: TicketSoporteInfo | null;
 }
 
+// Modelo de presentación (view-model) usado por la tabla de tickets del
+// administrador. Incluye campos ya resueltos (texto y estado visual).
+export interface TicketTableItem {
+  id_ticket: string;
+  codigo_ticket: string;
+  tiempo_o_fecha: string;
+  solicitante: string;
+  cargo_solicitante: string;
+  asunto: string;
+  tipo_equipo: string;
+  modelo_equipo: string;
+  serial_equipo: string;
+  empresa: string;
+  sucursal: string;
+  ubicacion_detallada: string;
+  area: string;
+  asignado_a: string | null;
+  avatar_asignado?: string;
+  estado:
+    | "PENDIENTE"
+    | "EN PROGRESO"
+    | "DERIVADO INSITU"
+    | "EN ESPERA REPUESTO"
+    | "REABIERTO"
+    | "CERRADO"
+    | "ASIGNADO";
+}
+
+// Modelo de presentación usado por la tabla de tickets del trabajador.
+export interface TrabajadorTicketItem {
+  id_ticket: string;
+  codigo_ticket: string;
+  asunto: string;
+  detalle: string;
+  tipo_equipo: string;
+  modelo_equipo: string;
+  serial_equipo: string;
+  asignado_a: string | null;
+  avatar_asignado?: string;
+  estado: string;
+}
+
 // Parámetros de consulta (Query Params) basados en tu Swagger
 export interface GetTicketsParams {
   search?: string;

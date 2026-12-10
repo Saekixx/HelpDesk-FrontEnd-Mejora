@@ -6,10 +6,17 @@ import {
   AreaDetalle,
 } from "@/types/area/area.types";
 
-export const useAreas = () => {
+interface UseAreasOptions {
+  initialParams?: GetAreasParams;
+}
+
+export const useAreas = (options?: UseAreasOptions) => {
+  const initialParams = options?.initialParams;
+
   const [queryParams, setQueryParams] = useState<GetAreasParams>({
     page: 1,
     limit: 10,
+    ...(initialParams || {}),
   });
 
   const [areas, setAreas] = useState<AreaListItem[]>([]);
@@ -125,7 +132,7 @@ export const useAreas = () => {
   };
 
   const resetQuery = () => {
-    setQueryParams({ page: 1, limit: 10 });
+    setQueryParams({ page: 1, limit: 10, ...(initialParams || {}) });
   };
 
   return {

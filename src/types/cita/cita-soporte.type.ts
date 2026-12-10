@@ -97,11 +97,49 @@ export interface CitaSoporteDetail extends CitaSoporteListItem {
   equipo?: CitaEquipoResumen | null;
 }
 
+// --- Transiciones de una cita de soporte ---
+
+// PATCH /citas-soporte/:id/en-camino
+export interface EnCaminoCitaRequest {
+  observaciones?: string;
+}
+
+// PATCH /citas-soporte/:id/reprogramar
+export interface ReprogramarCitaRequest {
+  fecha_programada: string; // YYYY-MM-DD
+  hora_inicio: string; // ISO
+  hora_fin?: string | null; // ISO
+  motivo: string;
+}
+
+// PATCH /citas-soporte/:id/completar
+export interface CompletarCitaRequest {
+  observaciones: string;
+  hora_fin?: string; // ISO
+}
+
+// PATCH /citas-soporte/:id/cancelar
+export interface CancelarCitaRequest {
+  motivo: string;
+}
+
+// Respuesta común de las transiciones de la cita
+export interface CitaTransicionResponse {
+  message?: string;
+  data?: CitaSoporteDetail;
+}
+
 // Query params de GET /citas-soporte
 export interface GetCitasSoporteParams {
   search?: string;
   id_cliente?: number;
   id_sucursal?: number;
+  /** ID del usuario de soporte técnico (remoto) vinculado al ticket. */
+  soporte_tecnico?: number;
+  /** ID del técnico de soporte in-situ asignado a la cita. */
+  soporte_insitu?: number;
+  /** ID del usuario trabajador (cliente) solicitante en el ticket. */
+  cliente_trabajador?: number;
   estado?: string;
   fecha_programada?: string; // YYYY-MM-DD
   page?: number;

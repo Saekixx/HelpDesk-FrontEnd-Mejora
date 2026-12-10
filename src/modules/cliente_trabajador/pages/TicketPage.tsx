@@ -6,12 +6,12 @@ import { StatCard } from "@/components/StatCard";
 import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useTickets } from "@/hooks/ticket/useTickets";
-import { TicketListItem } from "@/types/ticket/ticket.type";
-import { useNavigate } from "react-router-dom";
 import {
-  getTrabajadorTicketsColumns,
+  TicketListItem,
   TrabajadorTicketItem,
-} from "../components/ticket/Columns";
+} from "@/types/ticket/ticket.type";
+import { useNavigate } from "react-router-dom";
+import { getTrabajadorTicketsColumns } from "../components/ticket/Columns";
 import { useAuth } from "@/context/useAuth";
 import { CreateTicketModal } from "@/components/ticket/CreateTicketModal";
 

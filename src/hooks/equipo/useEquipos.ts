@@ -9,10 +9,17 @@ import {
   GetEquiposParams,
 } from "@/types/equipo/equipo.type";
 
-export const useEquipos = () => {
+interface UseEquiposOptions {
+  initialParams?: GetEquiposParams;
+}
+
+export const useEquipos = (options?: UseEquiposOptions) => {
+  const initialParams = options?.initialParams;
+
   const [queryParams, setQueryParams] = useState<GetEquiposParams>({
     page: 1,
     limit: 10,
+    ...(initialParams || {}),
   });
 
   const [equiposList, setEquiposList] = useState<EquipoBackendItem[]>([]);
@@ -110,7 +117,7 @@ export const useEquipos = () => {
   };
 
   const resetQuery = () => {
-    setQueryParams({ page: 1, limit: 10 });
+    setQueryParams({ page: 1, limit: 10, ...(initialParams || {}) });
   };
 
   return {

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NAVIGATION_MENU } from "@/config/navigation";
 import { useAuth } from "@/context/useAuth";
-import { ROLE_BASE_PATH } from "@/types/roles";
+import { ROLE_BASE_PATH, getRoleProfilePath } from "@/types/roles";
 
 export const AppSidebar = () => {
   const { user, logout } = useAuth();
@@ -22,7 +22,7 @@ export const AppSidebar = () => {
   const isExpanded = state === "expanded";
 
   // Obtenemos el prefijo de ruta correspondiente al rol del usuario actual
-  const userRolePrefix = user?.role ? ROLE_BASE_PATH[user.role as keyof typeof ROLE_BASE_PATH] || "" : "";
+  const userRolePrefix = user?.role ? ROLE_BASE_PATH[user.role] : "";
 
   // Filtramos los menús que le corresponden al rol actual
   const filteredNav = NAVIGATION_MENU.filter((item) =>
@@ -33,10 +33,11 @@ export const AppSidebar = () => {
     `${user?.nombre?.[0] || ""}${user?.apellido?.[0] || ""}`.toUpperCase() ||
     "DS";
 
-  // Formateamos el rol para mostrarlo de manera más legible en el footer del sidebar
-  const formattedRole = user?.role 
-  ? ((user.role as string) === "SOPORTE_TECNICO" ? "SOPORTE_REMOTO" : user.role).replace(/_/g, " ") 
-  : "";
+  // Formateamos el rol canónico para mostrarlo de manera más legible en el footer del sidebar
+  const formattedRole = user?.role ? user.role.replace(/_/g, " ") : "";
+
+  // No todos los módulos tienen una pantalla de perfil implementada.
+  const profilePath = getRoleProfilePath(user?.role);
   
 
   return (
@@ -101,8 +102,12 @@ export const AppSidebar = () => {
       {/* User Footer */}
       <SidebarFooter className="p-3 border-t border-slate-800/50 space-y-1.5 shrink-0">
         <button
-          onClick={() => navigate(`${userRolePrefix}/perfil`)}
-          className="w-full flex items-center gap-3 p-2 rounded-xl text-left hover:bg-slate-800/50 transition-colors group"
+          type="button"
+          onClick={() => profilePath && navigate(profilePath)}
+          disabled={!profilePath}
+          className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors group ${
+            profilePath ? "hover:bg-slate-800/50 cursor-pointer" : "cursor-default"
+          }`}
         >
           <div className="h-8 w-8 rounded-full bg-slate-800 border border-slate-700/60 flex items-center justify-center text-xs font-bold text-white shrink-0 group-hover:border-[#ff5722]">
             {initials}

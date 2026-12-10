@@ -29,6 +29,23 @@ export interface SoftwareItem {
   updatedAt?: string;
 }
 
+// Modelo de presentación (view-model) usado por la tabla de software.
+// Se mantiene separado del modelo del backend porque agrega campos calculados.
+export interface SoftwareTableItem {
+  id_software: string;
+  nombre_software: string;
+  categoria: string;
+  empresa_cliente: string;
+  tipo_modelo: string;
+  usados: number;
+  total_cupos: number;
+  libres: number;
+  porcentaje: number;
+  proveedor: string;
+  vigencia: string;
+  estado: "Activo" | "Próximo a vencer" | "Cupo Lieno";
+}
+
 // Parámetros de consulta (Query Params) basados en el endpoint GET /software
 export interface GetSoftwareParams {
   search?: string; // Término de búsqueda (tipo, marca, modelo o nombre del software)

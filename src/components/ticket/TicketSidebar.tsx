@@ -33,6 +33,8 @@ interface TicketSidebarProps {
   onRegisterVisitReport?: () => void;
   onReopenTicket?: () => void;
   onDownloadReportPdf?: () => void;
+  /** Abre la Hoja de Vida del equipo afectado (si existe). */
+  onOpenHojaVida?: () => void;
 
   // Oculta todos los botones de acción inferiores (útil para la vista del trabajador)
   hideActionButtons?: boolean;
@@ -57,6 +59,7 @@ export const TicketSidebar = ({
   onRegisterVisitReport,
   onReopenTicket,
   onDownloadReportPdf,
+  onOpenHojaVida,
   hideActionButtons = false,
   showAssignTechnical = true,
   showCloseTicket = true,
@@ -336,7 +339,9 @@ export const TicketSidebar = ({
 
           <Button
             variant="link"
-            className="p-0 h-auto text-[#ff5722] hover:text-[#f4511e] font-bold text-xs gap-1 cursor-pointer"
+            onClick={onOpenHojaVida}
+            disabled={!onOpenHojaVida}
+            className="p-0 h-auto text-[#ff5722] hover:text-[#f4511e] font-bold text-xs gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Ver Hoja de Vida del Equipo <ExternalLink className="h-3 w-3" />
           </Button>

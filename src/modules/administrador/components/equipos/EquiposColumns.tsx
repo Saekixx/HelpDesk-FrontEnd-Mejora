@@ -1,4 +1,5 @@
 import { ColumnDef } from "@/types/table";
+import type { EquipoTableItem } from "@/types/equipo/equipo.type";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -11,20 +12,12 @@ import {
   Server,
 } from "lucide-react";
 
-export interface EquipoItem {
-  id_equipo: string;
-  tag: string;
-  modelo_equipo: string;
-  asignado_a: string;
-  detalles_asignacion: string;
-  is_assigned: boolean;
-  estado: "Activo" | "En Almacén" | "En Mantenimiento" | "Baja";
-}
-
 interface EquiposColumnsProps {
-  onViewDetail: (item: EquipoItem) => void;
-  onToggleAssign: (item: EquipoItem) => void;
-  onToggleStatus: (item: EquipoItem) => void;
+  onViewDetail: (item: EquipoTableItem) => void;
+  // Acciones opcionales: si no se envían, la tabla queda en modo solo lectura
+  // (por ejemplo, para el rol CLIENTE_TRABAJADOR).
+  onToggleAssign?: (item: EquipoTableItem) => void;
+  onToggleStatus?: (item: EquipoTableItem) => void;
 }
 
 // Icono según el tipo de equipo detectado por el tag o modelo
@@ -71,7 +64,7 @@ export const getEquiposColumns = ({
   onViewDetail,
   onToggleAssign,
   onToggleStatus,
-}: EquiposColumnsProps): ColumnDef<EquipoItem>[] => [
+}: EquiposColumnsProps): ColumnDef<EquipoTableItem>[] => [
   {
     key: "tag_equipo",
     header: "TAG / EQUIPO",
@@ -140,38 +133,41 @@ export const getEquiposColumns = ({
         </Button>
 
         {/* Botón Asignar / Liberar dinámico */}
-        {item.is_assigned ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 px-2.5 text-xs font-semibold text-red-700 bg-red-50/50 border-red-200 hover:bg-red-100/60 rounded-lg cursor-pointer"
-            onClick={() => onToggleAssign(item)}
-          >
-            <Unlock className="mr-1.5 h-3.5 w-3.5 text-red-500" />
-            Liberar
-          </Button>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 px-2.5 text-xs font-semibold text-emerald-700 bg-emerald-50/50 border-emerald-200 hover:bg-emerald-100/60 rounded-lg cursor-pointer"
-            onClick={() => onToggleAssign(item)}
-          >
-            <Lock className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
-            Asignar
-          </Button>
-        )}
+        {onToggleAssign &&
+          (item.is_assigned ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-2.5 text-xs font-semibold text-red-700 bg-red-50/50 border-red-200 hover:bg-red-100/60 rounded-lg cursor-pointer"
+              onClick={() => onToggleAssign(item)}
+            >
+              <Unlock className="mr-1.5 h-3.5 w-3.5 text-red-500" />
+              Liberar
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 px-2.5 text-xs font-semibold text-emerald-700 bg-emerald-50/50 border-emerald-200 hover:bg-emerald-100/60 rounded-lg cursor-pointer"
+              onClick={() => onToggleAssign(item)}
+            >
+              <Lock className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
+              Asignar
+            </Button>
+          ))}
 
         {/* Botón Encender / Apagar / Estado */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg cursor-pointer"
-          title="Cambiar estado operativo"
-          onClick={() => onToggleStatus(item)}
-        >
-          <Power className="h-4 w-4" />
-        </Button>
+        {onToggleStatus && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg cursor-pointer"
+            title="Cambiar estado operativo"
+            onClick={() => onToggleStatus(item)}
+          >
+            <Power className="h-4 w-4" />
+          </Button>
+        )}
       </div>
     ),
   },

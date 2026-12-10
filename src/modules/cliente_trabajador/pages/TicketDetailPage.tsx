@@ -1,7 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { useTicketDetail } from "@/hooks/ticket/useTickets";
-import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { TicketSidebar } from "@/components/ticket/TicketSidebar";
 import { TicketChatContainer } from "@/components/ticket/TicketChatContainer";
@@ -53,7 +52,7 @@ export default function TicketDetailPage() {
           No se encontró el ticket solicitado.
         </p>
         <button
-          onClick={() => navigate("/admin/tickets")}
+          onClick={() => navigate("/cliente-trabajador/tickets")}
           className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
         >
           Volver a la lista

@@ -10,10 +10,17 @@ import {
   SoftwareBovedaResponse,
 } from "@/types/software/software.type";
 
-export const useSoftware = () => {
+interface UseSoftwareOptions {
+  initialParams?: GetSoftwareParams;
+}
+
+export const useSoftware = (options?: UseSoftwareOptions) => {
+  const initialParams = options?.initialParams;
+
   const [queryParams, setQueryParams] = useState<GetSoftwareParams>({
     page: 1,
     limit: 10,
+    ...(initialParams || {}),
   });
 
   const [softwareList, setSoftwareList] = useState<SoftwareItem[]>([]);
@@ -109,7 +116,7 @@ export const useSoftware = () => {
   };
 
   const resetQuery = () => {
-    setQueryParams({ page: 1, limit: 10 });
+    setQueryParams({ page: 1, limit: 10, ...(initialParams || {}) });
   };
 
   return {

@@ -15,7 +15,7 @@ function RemotoRoutes() {
       <Route path="hardware" element={<HardwarePage />} />
       <Route path="software" element={<SoftwarePage />} />
       <Route path="tickets" element={<TicketPage />} />
-      <Route path="/tickets/:id" element={<TicketDetailPage />} />
+      <Route path="tickets/:id" element={<TicketDetailPage />} />
       <Route path="cronograma-citas" element={<CronogramaPage />} />
     </Routes>
   );

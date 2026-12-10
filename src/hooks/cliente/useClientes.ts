@@ -10,11 +10,18 @@ import {
 } from "@/types/cliente/cliente.types";
 import { toast } from "sonner";
 
-export const useClientes = () => {
+interface UseClientesOptions {
+  initialParams?: GetClientesParams;
+}
+
+export const useClientes = (options?: UseClientesOptions) => {
+  const initialParams = options?.initialParams;
+
   // Estado para los parámetros de consulta (búsqueda, filtros, paginación)
   const [queryParams, setQueryParams] = useState<GetClientesParams>({
     page: 1,
     limit: 10,
+    ...(initialParams || {}),
   });
 
   const [clientes, setClientes] = useState<ClienteListItem[]>([]);
@@ -120,7 +127,7 @@ export const useClientes = () => {
   };
 
   const resetQuery = () => {
-    setQueryParams({ page: 1, limit: 10 });
+    setQueryParams({ page: 1, limit: 10, ...(initialParams || {}) });
   };
 
   return {

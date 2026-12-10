@@ -12,6 +12,7 @@ import { TicketReopenModal } from "@/components/ticket/TicketReopenModal";
 import { DeriveInSituModal } from "@/components/ticket/DeriveInSituModal";
 import { useChat } from "@/hooks/chat/useChat";
 import { useAuth } from "@/context/useAuth";
+import { EquipoHojaVidaManager } from "@/components/equipos/EquipoHojaVidaManager";
 
 const getBadgeStyleByEstado = (estado: string) => {
   switch (estado.toLowerCase()) {
@@ -48,6 +49,7 @@ export default function TicketDetailPage() {
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
   const [isReopenModalOpen, setIsReopenModalOpen] = useState(false);
   const [isDeriveModalOpen, setIsDeriveModalOpen] = useState(false);
+  const [isHojaVidaOpen, setIsHojaVidaOpen] = useState(false);
 
   const { closeTicket, reopenTicket, isClosing, isReopening } =
     useTicketMutations(() => {
@@ -58,6 +60,9 @@ export default function TicketDetailPage() {
   const sucursalNombre =
     ticket?.trabajador?.nombre_sucursal || "Sucursal asignada";
   const usuarioId = Number(user?.id || 0);
+
+  const equipoId = ticket?.equipo?.id_equipo ?? null;
+  const areaId = ticket?.trabajador?.id_area ?? null;
 
   if (isLoadingDetail) {
     return (
@@ -150,6 +155,9 @@ export default function TicketDetailPage() {
           }
           onReopenTicket={() => setIsReopenModalOpen(true)}
           onDownloadReportPdf={() => toast.info("Descargando Acta en PDF...")}
+          onOpenHojaVida={
+            equipoId ? () => setIsHojaVidaOpen(true) : undefined
+          }
           showAssignTechnical={true}
           showCloseTicket={true}
           showDeriveInSitu={true}
@@ -188,6 +196,18 @@ export default function TicketDetailPage() {
         sucursalNombre={sucursalNombre}
         usuarioId={usuarioId}
         onSuccess={() => {
+          refetchDetail();
+        }}
+      />
+
+      <EquipoHojaVidaManager
+        isOpen={isHojaVidaOpen}
+        onClose={() => setIsHojaVidaOpen(false)}
+        equipoId={equipoId}
+        equipoNombre={ticket.equipo?.nombre_equipo}
+        sucursalId={sucursalId || null}
+        areaId={areaId}
+        onUpdated={() => {
           refetchDetail();
         }}
       />

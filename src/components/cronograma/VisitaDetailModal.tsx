@@ -15,18 +15,34 @@ import {
   Laptop,
   UserCheck,
   Loader2,
+  Navigation,
+  CalendarClock,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
-import { CitaSoporteDetail } from "@/types/cita/cita-soporte.type";
+import type { CitaSoporteDetail } from "@/types/cita/cita-soporte.type";
+
+export type CitaAccion =
+  | "en-camino"
+  | "reprogramar"
+  | "completar"
+  | "cancelar";
 
 interface VisitaDetailModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   cita: CitaSoporteDetail | null;
   isLoading?: boolean;
+  /** Oculta el bloque de acciones de la visita (solo consulta). */
+  readOnly?: boolean;
+  onAction?: (action: CitaAccion, cita: CitaSoporteDetail) => void;
+  /** Abre la Hoja de Vida del equipo asociado a la cita. */
+  onOpenHojaVida?: (cita: CitaSoporteDetail) => void;
 }
 
 declare global {
   interface Window {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     google?: any;
     __googleMapsPromise?: Promise<void>;
   }
@@ -79,6 +95,8 @@ const CitaGoogleMapView: React.FC<CitaGoogleMapViewProps> = ({
 
   React.useEffect(() => {
     let isMounted = true;
+    // El estado refleja la carga del script externo de Google Maps.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoadingMap(true);
     setMapError(null);
 
@@ -149,11 +167,17 @@ const CitaGoogleMapView: React.FC<CitaGoogleMapViewProps> = ({
   );
 };
 
+const normalizarEstado = (estado: string) =>
+  estado.trim().replace(/\s+/g, "_").toLowerCase();
+
 export const VisitaDetailModal = ({
   isOpen,
   onOpenChange,
   cita,
   isLoading = false,
+  readOnly = false,
+  onAction,
+  onOpenHojaVida,
 }: VisitaDetailModalProps) => {
   if (!isOpen) return null;
 
@@ -164,6 +188,17 @@ export const VisitaDetailModal = ({
   const googleMapsUrl = hasCoords
     ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
     : "";
+
+  const estadoNormalizado = cita ? normalizarEstado(cita.estado) : "";
+  const esEstadoFinal =
+    estadoNormalizado === "completada" || estadoNormalizado === "cancelada";
+  const puedeEnCamino =
+    !esEstadoFinal && estadoNormalizado !== "en_camino";
+
+  const handleAction = (action: CitaAccion) => {
+    if (!cita || !onAction) return;
+    onAction(action, cita);
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -266,11 +301,22 @@ export const VisitaDetailModal = ({
                     {cita.observaciones || "Sin observaciones registradas."}
                   </p>
                   {cita.equipo && (
-                    <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between text-xs text-slate-600">
+                    <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs text-slate-600">
                       <span className="flex items-center gap-1.5 font-semibold">
                         <Laptop className="h-3.5 w-3.5 text-slate-400" />
                         Equipo #{cita.equipo.id_equipo} ({cita.equipo.tipo})
                       </span>
+                      {onOpenHojaVida && (
+                        <Button
+                          type="button"
+                          variant="link"
+                          onClick={() => onOpenHojaVida(cita)}
+                          className="p-0 h-auto text-[#ff5722] hover:text-[#f4511e] font-bold text-[11px] gap-1 cursor-pointer shrink-0"
+                        >
+                          Ver Hoja de Vida
+                          <ExternalLink className="h-3 w-3" />
+                        </Button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -325,6 +371,54 @@ export const VisitaDetailModal = ({
                 </div>
               </div>
             </div>
+
+            {!readOnly && onAction && cita && !esEstadoFinal && (
+              <div className="pt-4 mt-4 border-t border-slate-100 space-y-2.5">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Acciones de la visita
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {puedeEnCamino && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleAction("en-camino")}
+                      className="h-9 px-3 text-xs font-bold text-purple-700 border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-xl cursor-pointer"
+                    >
+                      <Navigation className="mr-1.5 h-3.5 w-3.5" />
+                      En camino
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleAction("reprogramar")}
+                    className="h-9 px-3 text-xs font-bold text-amber-700 border-amber-200 bg-amber-50 hover:bg-amber-100 rounded-xl cursor-pointer"
+                  >
+                    <CalendarClock className="mr-1.5 h-3.5 w-3.5" />
+                    Reprogramar
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleAction("completar")}
+                    className="h-9 px-3 text-xs font-bold text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-xl cursor-pointer"
+                  >
+                    <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                    Completar
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleAction("cancelar")}
+                    className="h-9 px-3 text-xs font-bold text-rose-700 border-rose-200 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer"
+                  >
+                    <XCircle className="mr-1.5 h-3.5 w-3.5" />
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
               <Button

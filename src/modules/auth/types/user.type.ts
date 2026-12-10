@@ -1,12 +1,9 @@
-export interface User {
-  nombre: string;
-  apellido: string;
-  correo: string;
-  role: string;
-  id_empresa: number | null;
-  id_sucursal: number | null;
-  id_area: number | null;
-}
+// Tipos de autenticación del módulo auth.
+// `User` se reutiliza desde el tipo canónico para no duplicar la estructura
+// del usuario que devuelve el login.
+import type { LoginUserPayload } from "@/types/auth";
+
+export type User = LoginUserPayload;
 
 export interface UserDetail {
   id_usuario: number;

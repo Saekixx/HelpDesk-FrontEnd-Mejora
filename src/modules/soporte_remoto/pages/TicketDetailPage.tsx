@@ -12,6 +12,7 @@ import { TicketReopenModal } from "@/components/ticket/TicketReopenModal";
 import { DeriveInSituModal } from "@/components/ticket/DeriveInSituModal";
 import { useChat } from "@/hooks/chat/useChat";
 import { useAuth } from "@/context/useAuth";
+import { EquipoHojaVidaManager } from "@/components/equipos/EquipoHojaVidaManager";
 
 const getBadgeStyleByEstado = (estado: string) => {
   switch (estado.toLowerCase()) {
@@ -49,6 +50,7 @@ export default function SoporteTicketDetailPage() {
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
   const [isReopenModalOpen, setIsReopenModalOpen] = useState(false);
   const [isDeriveModalOpen, setIsDeriveModalOpen] = useState(false);
+  const [isHojaVidaOpen, setIsHojaVidaOpen] = useState(false);
 
   // Hook de mutaciones con callback para refrescar al instante
   const { closeTicket, reopenTicket, isClosing, isReopening } =
@@ -60,6 +62,9 @@ export default function SoporteTicketDetailPage() {
   const sucursalNombre =
     ticket?.trabajador?.nombre_sucursal || "Sucursal asignada";
   const usuarioId = Number(user?.id || 0);
+
+  const equipoId = ticket?.equipo?.id_equipo ?? null;
+  const areaId = ticket?.trabajador?.id_area ?? null;
 
   if (isLoadingDetail) {
     return (
@@ -76,7 +81,7 @@ export default function SoporteTicketDetailPage() {
           No se encontró el ticket solicitado.
         </p>
         <button
-          onClick={() => navigate("/soporte/tickets")}
+          onClick={() => navigate("/soporte-tecnico/tickets")}
           className="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer"
         >
           Volver a mis tickets
@@ -152,6 +157,9 @@ export default function SoporteTicketDetailPage() {
             toast.info("Registrar informe de visita")
           }
           onReopenTicket={() => setIsReopenModalOpen(true)}
+          onOpenHojaVida={
+            equipoId ? () => setIsHojaVidaOpen(true) : undefined
+          }
           showAssignTechnical={false}
           showCloseTicket={true}
           showDeriveInSitu={true}
@@ -194,6 +202,18 @@ export default function SoporteTicketDetailPage() {
         sucursalNombre={sucursalNombre}
         usuarioId={usuarioId}
         onSuccess={() => {
+          refetchDetail();
+        }}
+      />
+
+      <EquipoHojaVidaManager
+        isOpen={isHojaVidaOpen}
+        onClose={() => setIsHojaVidaOpen(false)}
+        equipoId={equipoId}
+        equipoNombre={ticket.equipo?.nombre_equipo}
+        sucursalId={sucursalId || null}
+        areaId={areaId}
+        onUpdated={() => {
           refetchDetail();
         }}
       />

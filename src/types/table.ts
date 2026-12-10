@@ -7,14 +7,8 @@ export interface ApiMetaResponse {
   lastPage: number;
 }
 
-// Estructura general de respuesta paginada
-export interface ApiResponse<T> {
-  message: string;
-  data: {
-    data: T[];
-    meta: ApiMetaResponse;
-  };
-}
+// Nota: la estructura de respuesta HTTP vive en `src/types/api.types.ts`.
+// No se define aquí otro `ApiResponse` para evitar tipos duplicados.
 
 // Configuración genérica de columnas
 export interface ColumnDef<T> {

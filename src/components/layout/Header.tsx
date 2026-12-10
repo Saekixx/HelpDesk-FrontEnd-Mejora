@@ -10,20 +10,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-import { ROLE_BASE_PATH } from "@/types/roles";
+import { getRoleProfilePath } from "@/types/roles";
 
 export const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  // Obtenemos el prefijo de ruta correspondiente al rol del usuario actual
-  const userRolePrefix = user?.role
-    ? ROLE_BASE_PATH[user.role as keyof typeof ROLE_BASE_PATH] || ""
-    : "";
-
   const initials =
     `${user?.nombre?.[0] || ""}${user?.apellido?.[0] || ""}`.toUpperCase() ||
     "DS";
+
+  // Solo se muestra "Mi Perfil" cuando el módulo del rol tiene esa ruta.
+  const profilePath = getRoleProfilePath(user?.role);
 
   return (
     <header className="h-16 bg-white/80 border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-10 backdrop-blur-sm shrink-0">
@@ -74,17 +72,19 @@ export const Header = () => {
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuItem
-              onClick={() => navigate(`${userRolePrefix}/perfil`)}
-              className="cursor-pointer"
-            >
-              <User className="mr-2 h-4 w-4 text-slate-500" />
-              <span>Mi Perfil</span>
-            </DropdownMenuItem>
+            {profilePath && (
+              <>
+                <DropdownMenuItem
+                  onClick={() => navigate(profilePath)}
+                  className="cursor-pointer"
+                >
+                  <User className="mr-2 h-4 w-4 text-slate-500" />
+                  <span>Mi Perfil</span>
+                </DropdownMenuItem>
 
-            <DropdownMenuSeparator />
-
-            <DropdownMenuSeparator />
+                <DropdownMenuSeparator />
+              </>
+            )}
 
             <DropdownMenuItem
               onClick={logout}

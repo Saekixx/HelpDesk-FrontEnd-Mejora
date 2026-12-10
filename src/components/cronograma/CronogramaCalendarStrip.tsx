@@ -10,6 +10,10 @@ interface CronogramaCalendarStripProps {
   onSelectDate: (date: Date) => void;
   viewMode?: CalendarViewMode;
   onViewModeChange?: (mode: CalendarViewMode) => void;
+  /** Si es false, no se resalta ningún día porque no hay filtro de fecha activo. */
+  dateFilterActive?: boolean;
+  /** Quita el filtro de fecha y vuelve a mostrar todas las citas. */
+  onClearDateFilter?: () => void;
 }
 
 const getMondayOfWeek = (date: Date) => {
@@ -36,6 +40,8 @@ export const CronogramaCalendarStrip = ({
   onSelectDate,
   viewMode: controlledViewMode,
   onViewModeChange,
+  dateFilterActive = false,
+  onClearDateFilter,
 }: CronogramaCalendarStripProps) => {
   const [internalView, setInternalView] = useState<CalendarViewMode>("Semana");
   const viewMode = controlledViewMode ?? internalView;
@@ -55,6 +61,9 @@ export const CronogramaCalendarStrip = ({
   );
 
   useEffect(() => {
+    // El calendario solo sincroniza su semana/mes visible con la fecha
+    // seleccionada; no dispara consultas ni filtros.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCurrentWeekStart(getMondayOfWeek(selectedDate));
     setCurrentMonthDate(
       new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1),
@@ -103,7 +112,6 @@ export const CronogramaCalendarStrip = ({
       currentWeekStart.getDate() - 7,
     );
     setCurrentWeekStart(prevWeek);
-    onSelectDate(prevWeek);
   };
 
   const handleNext = () => {
@@ -134,7 +142,6 @@ export const CronogramaCalendarStrip = ({
       currentWeekStart.getDate() + 7,
     );
     setCurrentWeekStart(nextWeek);
-    onSelectDate(nextWeek);
   };
 
   const handleToday = () => {
@@ -188,6 +195,18 @@ export const CronogramaCalendarStrip = ({
               Hoy
             </Button>
 
+            {dateFilterActive && onClearDateFilter && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onClearDateFilter}
+                className="h-9 px-3 text-xs font-bold text-[#ff5722] bg-orange-50 border-orange-200 hover:bg-orange-100 rounded-xl cursor-pointer"
+              >
+                Todas las fechas
+              </Button>
+            )}
+
             {viewMode !== "Agenda" && (
               <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
                 <Button
@@ -238,7 +257,7 @@ export const CronogramaCalendarStrip = ({
         {viewMode === "Semana" && (
           <div className="grid grid-cols-7 gap-2 pt-2 border-t border-slate-100">
             {weekDays.map((date) => {
-              const selected = isSameDay(date, selectedDate);
+              const selected = dateFilterActive && isSameDay(date, selectedDate);
               const today = isSameDay(date, todayClean);
               const dayName = date
                 .toLocaleDateString("es-ES", { weekday: "short" })
@@ -290,7 +309,7 @@ export const CronogramaCalendarStrip = ({
               {monthDays.map((date) => {
                 const inCurrentMonth =
                   date.getMonth() === currentMonthDate.getMonth();
-                const selected = isSameDay(date, selectedDate);
+                const selected = dateFilterActive && isSameDay(date, selectedDate);
                 const today = isSameDay(date, todayClean);
 
                 return (

@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { ColumnDef } from "@/types/table";
+import type { TicketTableItem } from "@/types/ticket/ticket.type";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,35 +14,9 @@ import {
   Package,
 } from "lucide-react";
 
-export interface TicketItem {
-  id_ticket: string;
-  codigo_ticket: string;
-  tiempo_o_fecha: string;
-  solicitante: string;
-  cargo_solicitante: string;
-  asunto: string;
-  tipo_equipo: string;
-  modelo_equipo: string;
-  serial_equipo: string;
-  empresa: string;
-  sucursal: string;
-  ubicacion_detallada: string;
-  area: string;
-  asignado_a: string | null;
-  avatar_asignado?: string;
-  estado:
-    | "PENDIENTE"
-    | "EN PROGRESO"
-    | "DERIVADO INSITU"
-    | "EN ESPERA REPUESTO"
-    | "REABIERTO"
-    | "CERRADO"
-    | "ASIGNADO";
-}
-
 interface TicketsColumnsProps {
-  onActionClick: (item: TicketItem) => void;
-  onOpenChat: (item: TicketItem) => void;
+  onActionClick: (item: TicketTableItem) => void;
+  onOpenChat: (item: TicketTableItem) => void;
 }
 
 // Estilos de Badge para Estado del Ticket
@@ -71,7 +47,7 @@ const getEstadoBadgeStyle = (estado: string) => {
 export const getTicketsColumns = ({
   onActionClick,
   onOpenChat,
-}: TicketsColumnsProps): ColumnDef<TicketItem>[] => [
+}: TicketsColumnsProps): ColumnDef<TicketTableItem>[] => [
   {
     key: "ticket_solicitante",
     header: "TICKET / PIN / SOLICITANTE",
@@ -187,7 +163,7 @@ export const getTicketsColumns = ({
     className: "text-right",
     render: (item) => {
       // Renderizado dinámico de botones según el estado del ticket (igual que en tu captura)
-      let actionButton = null;
+      let actionButton: ReactNode;
 
       if (item.estado === "PENDIENTE") {
         actionButton = (
