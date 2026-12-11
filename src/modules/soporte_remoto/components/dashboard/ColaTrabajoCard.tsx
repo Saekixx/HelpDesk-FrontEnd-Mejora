@@ -2,12 +2,11 @@ import { useMemo } from "react";
 import { Info, ListChecks, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
-import type {
-  TicketColaItem,
-  TicketEstado,
-} from "../../types/dashboard/soporteDashboard.types";
+import type { TicketColaItem } from "../../types/dashboard/soporteDashboard.types";
 import {
   calcularProgresoTicket,
+  esTicketAbierto,
+  esTicketEnEspera,
   formatearTiempoRelativo,
   obtenerConfigEstadoTicket,
 } from "../../utils/soporteDashboard.helpers";
@@ -17,18 +16,6 @@ interface ColaTrabajoCardProps {
   onAbrirChat?: (ticket: TicketColaItem) => void;
   className?: string;
 }
-
-// Estados que NO cuentan como "abiertos" en la cola del técnico
-const ESTADOS_NO_ABIERTOS: ReadonlySet<TicketEstado> = new Set<TicketEstado>([
-  "En_Espera_Repuesto",
-  "Cerrado",
-]);
-
-const esTicketAbierto = (estado: TicketEstado): boolean =>
-  !ESTADOS_NO_ABIERTOS.has(estado);
-
-const esTicketEnEspera = (estado: TicketEstado): boolean =>
-  estado === "En_Espera_Repuesto";
 
 interface TicketColaRowProps {
   ticket: TicketColaItem;

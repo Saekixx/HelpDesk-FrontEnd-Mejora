@@ -73,6 +73,20 @@ const CONFIG_POR_ESTADO: Record<TicketEstado, ConfigEstadoTicket> = {
   },
 };
 
+// Estados que NO cuentan como "abiertos" en la cola del técnico
+const ESTADOS_NO_ABIERTOS: ReadonlySet<TicketEstado> = new Set<TicketEstado>([
+  "En_Espera_Repuesto",
+  "Cerrado",
+]);
+
+/** Indica si el ticket cuenta como "abierto" en la cola de trabajo del técnico. */
+export const esTicketAbierto = (estado: TicketEstado): boolean =>
+  !ESTADOS_NO_ABIERTOS.has(estado);
+
+/** Indica si el ticket está "en espera" (hoy: esperando repuesto). */
+export const esTicketEnEspera = (estado: TicketEstado): boolean =>
+  estado === "En_Espera_Repuesto";
+
 /** Devuelve el porcentaje de avance (0-100) según el estado real del ticket. */
 export const calcularProgresoTicket = (estado: TicketEstado): number =>
   PROGRESO_POR_ESTADO[estado];
@@ -114,4 +128,25 @@ export const formatearTiempoRelativo = (
     month: "short",
     year: "numeric",
   });
+};
+
+/**
+ * Devuelve las iniciales (máx. 2 letras, en mayúsculas) de un nombre.
+ * Ej: "María Torres" → "MT", "Marco" → "MA". Devuelve "?" si el nombre está vacío.
+ */
+export const obtenerIniciales = (nombre: string): string => {
+  const palabras = nombre.trim().split(/\s+/).filter(Boolean);
+  if (palabras.length === 0) return "?";
+  if (palabras.length === 1) return palabras[0].slice(0, 2).toUpperCase();
+  return `${palabras[0][0]}${palabras[1][0]}`.toUpperCase();
+};
+
+/** Indica si una fecha ISO corresponde al día actual (según la zona horaria local). */
+export const esFechaDeHoy = (
+  fechaIso: string,
+  ahora: Date = new Date(),
+): boolean => {
+  const fecha = new Date(fechaIso);
+  if (Number.isNaN(fecha.getTime())) return false;
+  return fecha.toDateString() === ahora.toDateString();
 };

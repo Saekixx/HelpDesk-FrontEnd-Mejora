@@ -5,6 +5,10 @@ import type {
   SoporteDashboardData,
   TicketColaItem,
 } from "../types/dashboard/soporteDashboard.types";
+import {
+  esTicketAbierto,
+  esTicketEnEspera,
+} from "../utils/soporteDashboard.helpers";
 
 // Las fechas se generan relativas al momento actual para que el tiempo relativo
 // ("hace 12 min", "hace 2 h") se vea realista en cualquier momento.
@@ -126,7 +130,7 @@ const derivacionesInSitu: DerivacionInSituItem[] = [
     sucursal: "Consultorios Norte",
     estado_ticket: "Derivado_InSitu",
     tecnico_asignado: "Sara Gutiérrez",
-    fecha_programada: programadaEn(1, 9),
+    fecha_programada: programadaEn(0, 9),
     franja_horaria: "09:00 - 11:00",
     observacion_estado: "Visita confirmada · lleva repuesto de pantalla",
   },
@@ -151,7 +155,7 @@ const derivacionesInSitu: DerivacionInSituItem[] = [
     sucursal: "Sede San Isidro",
     estado_ticket: "Derivado_InSitu",
     tecnico_asignado: "Rodrigo Alarcón",
-    fecha_programada: programadaEn(1, 15),
+    fecha_programada: programadaEn(0, 15),
     franja_horaria: "15:00 - 17:00",
     observacion_estado: "Visita programada · requiere cableado",
   },
@@ -171,9 +175,11 @@ const flujoDias: FlujoDiarioItem[] = [
 const DERIVADOS_SEMANA = 6;
 
 export const soporteDashboardMockData: SoporteDashboardData = {
+  // Los KPIs se derivan de la cola de trabajo para que siempre cuadren con los ítems mostrados
   kpis: {
-    tickets_abiertos: 12,
-    en_espera: 3,
+    tickets_abiertos: colaTrabajo.filter((t) => esTicketAbierto(t.estado))
+      .length,
+    en_espera: colaTrabajo.filter((t) => esTicketEnEspera(t.estado)).length,
     en_chat_activo: chatsActivos.length,
     derivados_semana: DERIVADOS_SEMANA,
   },
