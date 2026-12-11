@@ -1,0 +1,126 @@
+import { Bell } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import type { AvisoImportanteItem } from "../../types/dashboard/trabajadorDashboard.types";
+import { obtenerConfigEstadoTicketTrabajador } from "../../utils/trabajadorDashboard.helpers";
+
+interface AvisosImportantesCardProps {
+  avisos: AvisoImportanteItem[];
+  onSelectAviso?: (idTicket: number) => void;
+  className?: string;
+}
+
+interface AvisoRowProps {
+  aviso: AvisoImportanteItem;
+  onSelectAviso?: (idTicket: number) => void;
+}
+
+// Sub-tarjeta de un aviso, tintada con los colores del estado del ticket
+const AvisoRow = ({ aviso, onSelectAviso }: AvisoRowProps) => {
+  const config = obtenerConfigEstadoTicketTrabajador(aviso.estado);
+  const claseAccion = cn("text-xs font-extrabold", config.texto);
+
+  return (
+    <article
+      className={cn(
+        "rounded-xl border p-4 space-y-2",
+        config.fondo,
+        config.borde,
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="text-sm font-bold text-slate-900 leading-snug">
+          {aviso.titulo}
+        </h3>
+        <span
+          className={cn(
+            "px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border bg-white shrink-0",
+            config.texto,
+            config.borde,
+          )}
+        >
+          {config.etiqueta}
+        </span>
+      </div>
+
+      <p className="text-xs text-slate-600 font-medium">
+        PIN {aviso.pin} · {aviso.subtitulo_ticket}
+      </p>
+
+      <div className="flex items-center justify-between gap-2 pt-2 text-xs">
+        <span className="text-slate-500 font-medium">
+          Soporte:{" "}
+          <span className="font-semibold text-slate-700">
+            {aviso.soporte_nombre}
+          </span>
+        </span>
+        {onSelectAviso ? (
+          <button
+            type="button"
+            onClick={() => onSelectAviso(aviso.id_ticket)}
+            className={cn(claseAccion, "hover:underline cursor-pointer")}
+          >
+            {aviso.accion_texto}
+          </button>
+        ) : (
+          <span className={claseAccion}>{aviso.accion_texto}</span>
+        )}
+      </div>
+    </article>
+  );
+};
+
+export const AvisosImportantesCard = ({
+  avisos,
+  onSelectAviso,
+  className,
+}: AvisosImportantesCardProps) => {
+  return (
+    <Card
+      className={cn(
+        "bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between",
+        className,
+      )}
+    >
+      <div>
+        {/* Cabecera del componente */}
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
+              <Bell className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+                Avisos importantes
+              </h2>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
+                Novedades de tus tickets
+              </p>
+            </div>
+          </div>
+
+          {avisos.length > 0 && (
+            <span className="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold shrink-0">
+              Requieren tu atención
+            </span>
+          )}
+        </div>
+
+        {/* Listado de avisos */}
+        {avisos.length === 0 ? (
+          <p className="my-6 text-center text-sm font-medium text-slate-400">
+            No tienes avisos pendientes.
+          </p>
+        ) : (
+          <ul className="mt-5 space-y-3">
+            {avisos.map((aviso) => (
+              <li key={aviso.id_aviso}>
+                <AvisoRow aviso={aviso} onSelectAviso={onSelectAviso} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Card>
+  );
+};
