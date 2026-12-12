@@ -10,9 +10,13 @@ import {
   esFechaDeHoy,
   obtenerConfigEstadoTicket,
 } from "../../utils/soporteDashboard.helpers";
+import { SeccionError, SkeletonBadge, SkeletonFilas } from "./SeccionEstado";
 
 interface DerivacionesInSituCardProps {
   derivaciones: DerivacionInSituItem[];
+  loading?: boolean; // Carga inicial (sin datos previos): muestra el skeleton
+  error?: string | null; // Error de la última carga; las derivaciones previas se conservan
+  onReintentar?: () => void;
   className?: string;
 }
 
@@ -89,12 +93,18 @@ const DerivacionRow = ({
 
 export const DerivacionesInSituCard = ({
   derivaciones,
+  loading = false,
+  error = null,
+  onReintentar,
   className,
 }: DerivacionesInSituCardProps) => {
   const visitasHoy = useMemo(
     () => derivaciones.filter((d) => esFechaDeHoy(d.fecha_programada)).length,
     [derivaciones],
   );
+
+  // Sin derivaciones y con error no hay datos fiables: no se muestra el conteo ni "lista vacía"
+  const sinDatosFiables = loading || (!!error && derivaciones.length === 0);
 
   return (
     <Card
@@ -115,16 +125,35 @@ export const DerivacionesInSituCard = ({
             </h2>
           </div>
 
-          <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold shrink-0">
-            Hoy: {visitasHoy} {visitasHoy === 1 ? "visita" : "visitas"}
-          </span>
+          {loading ? (
+            <SkeletonBadge className="shrink-0" />
+          ) : (
+            !sinDatosFiables && (
+              <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold shrink-0">
+                Hoy: {visitasHoy} {visitasHoy === 1 ? "visita" : "visitas"}
+              </span>
+            )
+          )}
         </div>
 
+        {/* Error de la última carga (las derivaciones previas, si existen, se mantienen debajo) */}
+        {error && !loading && (
+          <SeccionError
+            mensaje={error}
+            onReintentar={onReintentar}
+            className="mt-5"
+          />
+        )}
+
         {/* Listado de derivaciones */}
-        {derivaciones.length === 0 ? (
-          <p className="my-6 text-center text-sm font-medium text-slate-400">
-            No tienes derivaciones in-situ activas.
-          </p>
+        {loading ? (
+          <SkeletonFilas cantidad={2} alto="h-28" className="mt-5" />
+        ) : derivaciones.length === 0 ? (
+          !error && (
+            <p className="my-6 text-center text-sm font-medium text-slate-400">
+              No tienes derivaciones in-situ activas.
+            </p>
+          )
         ) : (
           <ul className="mt-5 space-y-3">
             {derivaciones.map((derivacion) => (

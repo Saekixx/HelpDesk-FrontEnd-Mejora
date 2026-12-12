@@ -75,6 +75,7 @@ export interface DerivacionInSituItem {
 // Punto del gráfico de flujo diario
 export interface FlujoDiarioItem {
   dia: DiaSemana;
+  fecha?: string; // Fecha calendario del punto (Ej: "2026-12-11"); útil cuando se piden más de 7 días
   asignados: number;
   cerrados: number;
 }

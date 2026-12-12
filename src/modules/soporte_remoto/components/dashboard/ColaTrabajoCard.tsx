@@ -10,9 +10,13 @@ import {
   formatearTiempoRelativo,
   obtenerConfigEstadoTicket,
 } from "../../utils/soporteDashboard.helpers";
+import { SeccionError, SkeletonBadge, SkeletonFilas } from "./SeccionEstado";
 
 interface ColaTrabajoCardProps {
   tickets: TicketColaItem[];
+  loading?: boolean; // Carga inicial (sin datos previos): muestra el skeleton
+  error?: string | null; // Error de la última carga; los tickets previos se conservan
+  onReintentar?: () => void;
   onAbrirChat?: (ticket: TicketColaItem) => void;
   className?: string;
 }
@@ -139,6 +143,9 @@ const TicketColaRow = ({
 
 export const ColaTrabajoCard = ({
   tickets,
+  loading = false,
+  error = null,
+  onReintentar,
   onAbrirChat,
   className,
 }: ColaTrabajoCardProps) => {
@@ -151,6 +158,9 @@ export const ColaTrabajoCard = ({
     }),
     [tickets],
   );
+
+  // Sin tickets y con error no hay datos fiables: no se muestran conteos ni "cola vacía"
+  const sinDatosFiables = loading || (!!error && tickets.length === 0);
 
   return (
     <Card
@@ -178,21 +188,43 @@ export const ColaTrabajoCard = ({
           </div>
 
           {/* Conteos dinámicos */}
-          <div className="flex items-center gap-2 self-start shrink-0">
-            <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold">
-              {abiertos} Abiertos
-            </span>
-            <span className="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold">
-              {enEspera} En espera
-            </span>
-          </div>
+          {loading ? (
+            <div className="flex items-center gap-2 self-start shrink-0">
+              <SkeletonBadge />
+              <SkeletonBadge />
+            </div>
+          ) : (
+            !sinDatosFiables && (
+              <div className="flex items-center gap-2 self-start shrink-0">
+                <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold">
+                  {abiertos} Abiertos
+                </span>
+                <span className="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold">
+                  {enEspera} En espera
+                </span>
+              </div>
+            )
+          )}
         </div>
 
+        {/* Error de la última carga (los tickets previos, si existen, se mantienen debajo) */}
+        {error && !loading && (
+          <SeccionError
+            mensaje={error}
+            onReintentar={onReintentar}
+            className="mt-5"
+          />
+        )}
+
         {/* Listado de tickets */}
-        {tickets.length === 0 ? (
-          <p className="my-6 text-center text-sm font-medium text-slate-400">
-            No tienes tickets en tu cola de trabajo.
-          </p>
+        {loading ? (
+          <SkeletonFilas cantidad={3} alto="h-28" className="my-5" />
+        ) : tickets.length === 0 ? (
+          !error && (
+            <p className="my-6 text-center text-sm font-medium text-slate-400">
+              No tienes tickets en tu cola de trabajo.
+            </p>
+          )
         ) : (
           <ul className="my-5 space-y-3">
             {tickets.map((ticket) => (
