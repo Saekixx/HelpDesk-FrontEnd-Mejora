@@ -1,3 +1,5 @@
+import type { ClienteAvisoTipoApi } from "./clienteTrabajadorApi.types";
+
 // Estado real de un ticket, alineado con el enum de Prisma (backend).
 // Se define localmente (igual que en soporte_remoto) para no acoplar módulos entre sí.
 // Distinto de `TicketEstadoType` (@/types/ticket), que usa etiquetas visuales con espacios.
@@ -36,7 +38,9 @@ export interface TrabajadorKpis {
   en_atencion: number; // Tickets siendo atendidos (asignado o en progreso)
   visita_o_espera: number; // Tickets derivados in-situ o en espera de repuesto
   cerrados: number; // Tickets cerrados
-  cerrados_semana_delta: number; // Variación de cerrados vs. la semana anterior (puede ser negativa)
+  // Cerrados de la semana. Con datos del backend es el total cerrado desde el lunes en curso
+  // (el backend no entrega la variación vs. la semana anterior, por lo que nunca es negativo)
+  cerrados_semana_delta: number;
 }
 
 // Grupo de KPI al que pertenece un estado de ticket (todas las claves de `TrabajadorKpis` que son conteos)
@@ -77,13 +81,13 @@ export interface TecnicoAsignadoInfo {
   asunto_ticket: string;
   nombre_completo: string;
   rol_etiqueta: string; // Ej: "SOPORTE TÉCNICO"
-  en_linea: boolean;
+  en_linea: boolean; // El backend no informa presencia: con datos reales siempre es false
   visita_insitu?: VisitaInSituInfo;
 }
 
 // Aviso importante que requiere atención del trabajador
 export interface AvisoImportanteItem {
-  id_aviso: number;
+  id_aviso: string; // Identificador estable del backend (Ej: "REABIERTO-128"); sirve como key
   id_ticket: number;
   pin: string;
   titulo: string; // Ej: "Visita técnica confirmada"
@@ -91,11 +95,14 @@ export interface AvisoImportanteItem {
   estado: TicketEstado;
   soporte_nombre: string;
   accion_texto: string; // Ej: "Ver cita"
+  tipo?: ClienteAvisoTipoApi; // Solo con datos del backend
+  detalle?: string; // Texto descriptivo del aviso (solo con datos del backend)
 }
 
 // Punto del gráfico de volumen diario
 export interface VolumenDiaItem {
   dia: DiaSemana;
+  fecha?: string; // Fecha calendario (Ej: "2026-12-11"); útil si se piden más de 7 días
   creados: number;
 }
 
@@ -106,6 +113,18 @@ export interface VolumenSemanal {
   en_atencion_activa: number;
   cerrados_total: number;
   dias: VolumenDiaItem[];
+}
+
+// KPIs + contexto del trabajador: ambos salen de un mismo endpoint (`/kpis`)
+export interface TrabajadorKpisConPerfil {
+  perfil: TrabajadorPerfilContexto;
+  kpis: TrabajadorKpis;
+}
+
+// Técnico asignado envuelto para distinguir "aún no cargado" (data = null) de
+// "cargado, sin técnico asignado" (data.tecnico = null)
+export interface TecnicoAsignadoData {
+  tecnico: TecnicoAsignadoInfo | null;
 }
 
 // Objeto raíz que consume el DashboardPage de CLIENTE_TRABAJADOR

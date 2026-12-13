@@ -132,7 +132,7 @@ const tecnicoAsignado: TecnicoAsignadoInfo = {
 // Avisos que requieren atención del trabajador (ligados a tickets reales de la lista)
 const avisos: AvisoImportanteItem[] = [
   {
-    id_aviso: 1,
+    id_aviso: `INFO_ADICIONAL-${ticketCorreo.id_ticket}`,
     id_ticket: ticketCorreo.id_ticket,
     pin: ticketCorreo.pin,
     titulo: "Soporte necesita información adicional",
@@ -142,7 +142,7 @@ const avisos: AvisoImportanteItem[] = [
     accion_texto: "Responder en el chat",
   },
   {
-    id_aviso: 2,
+    id_aviso: `VISITA_PROGRAMADA-${ticketMonitor.id_ticket}`,
     id_ticket: ticketMonitor.id_ticket,
     pin: ticketMonitor.pin,
     titulo: "Visita técnica confirmada para mañana",
@@ -152,7 +152,7 @@ const avisos: AvisoImportanteItem[] = [
     accion_texto: "Ver cita",
   },
   {
-    id_aviso: 3,
+    id_aviso: `ESPERA_REPUESTO-${ticketDisco.id_ticket}`,
     id_ticket: ticketDisco.id_ticket,
     pin: ticketDisco.pin,
     titulo: "Repuesto en camino",
