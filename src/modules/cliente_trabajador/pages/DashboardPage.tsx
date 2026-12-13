@@ -1,58 +1,109 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, Clock, LifeBuoy, MapPin, Plus } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CreateTicketModal } from "@/components/ticket/CreateTicketModal";
 import { useAuth } from "@/context/useAuth";
 import { ROLE_BASE_PATH } from "@/types/roles";
 import { AvisosImportantesCard } from "../components/dashboard/AvisosImportantesCard";
 import { MisTicketsRecientesCard } from "../components/dashboard/MisTicketsRecientesCard";
+import { SeccionError } from "../components/dashboard/SeccionEstado";
 import { TuTecnicoAsignadoCard } from "../components/dashboard/TuTecnicoAsignadoCard";
 import { VolumenMisTicketsCard } from "../components/dashboard/VolumenMisTicketsCard";
-import { trabajadorDashboardMockData } from "../data/dashboardData";
+import {
+  useClienteAvisos,
+  useClienteTecnicoAsignado,
+  useClienteTicketsRecientes,
+  useClienteTrabajadorKpis,
+  useClienteVolumenTickets,
+} from "../hooks";
+import type { TicketRecienteItem } from "../types/dashboard/trabajadorDashboard.types";
+import {
+  construirContextoPerfilTrabajador,
+  esIdTicketValido,
+  obtenerNombreSaludoTrabajador,
+} from "../utils/trabajadorDashboard.helpers";
 
 const PREFIX = ROLE_BASE_PATH.CLIENTE_TRABAJADOR;
 const RUTA_TICKETS = `${PREFIX}/tickets`;
 
-// Texto del delta semanal de cerrados: "+1 esta semana", "-2 esta semana", "0 esta semana"
-const formatearDeltaSemana = (delta: number): string =>
-  `${delta > 0 ? "+" : ""}${delta} esta semana`;
+// Parámetros de las consultas del dashboard (el servicio los acota a los rangos del backend)
+const LIMITE_TICKETS_RECIENTES = 10;
+const DIAS_VOLUMEN = 7;
 
-const obtenerClaseDelta = (delta: number): string => {
-  if (delta > 0) return "font-bold text-emerald-600";
-  if (delta < 0) return "font-bold text-rose-600";
-  return "font-bold text-slate-500";
-};
+// Valor mostrado en un KPI cuando no hay dato disponible (error en la primera carga)
+const KPI_SIN_DATO = "—";
+
+const DESCRIPCION_BASE =
+  "Seguimiento en tiempo real de tus tickets, tu equipo y tu técnico asignado.";
+
+// Lista estable (misma referencia en cada render) mientras los tickets recientes no cargan
+const SIN_TICKETS_RECIENTES: readonly TicketRecienteItem[] = [];
+
+// Cerrados desde el lunes de la semana en curso (es un conteo, no una variación)
+const formatearCerradosSemana = (cantidad: number): string =>
+  `${cantidad} esta semana`;
+
+const obtenerClaseCerradosSemana = (cantidad: number): string =>
+  cantidad > 0 ? "font-bold text-emerald-600" : "font-bold text-slate-500";
 
 function DashboardPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
-  const {
-    perfil,
-    kpis,
-    tickets_recientes,
-    tecnico_asignado,
-    avisos,
-    volumen_semanal,
-  } = trabajadorDashboardMockData;
+  // Cada sección carga y se refresca de forma independiente (un endpoint por hook)
+  const kpisState = useClienteTrabajadorKpis();
+  const ticketsState = useClienteTicketsRecientes(LIMITE_TICKETS_RECIENTES);
+  const tecnicoState = useClienteTecnicoAsignado(
+    ticketsState.data ?? SIN_TICKETS_RECIENTES,
+  );
+  const volumenState = useClienteVolumenTickets(DIAS_VOLUMEN);
+  const avisosState = useClienteAvisos();
+
+  // Skeleton solo en la carga inicial; los refetch conservan los datos visibles sin parpadeo
+  const kpisCargando = kpisState.loading && !kpisState.data;
+  const ticketsCargando = ticketsState.loading && !ticketsState.data;
+  const tecnicoCargando = tecnicoState.loading && !tecnicoState.data;
+  const volumenCargando = volumenState.loading && !volumenState.data;
+  const avisosCargando = avisosState.loading && !avisosState.data;
+
+  const kpis = kpisState.data?.kpis;
+  const perfil = kpisState.data?.perfil ?? null;
+
+  const nombreSaludo = obtenerNombreSaludoTrabajador(perfil);
+  const contextoPerfil = construirContextoPerfilTrabajador(perfil);
+
+  const valorKpi = (valor: number | undefined): ReactNode =>
+    kpisCargando ? (
+      <Skeleton className="inline-block h-8 w-14 align-middle" />
+    ) : (
+      (valor ?? KPI_SIN_DATO)
+    );
 
   const irATickets = () => navigate(RUTA_TICKETS);
 
-  // El detalle del ticket incluye el chat con el soporte, por eso todas las acciones apuntan a él
-  const irADetalleDeTicket = (idTicket: number) =>
+  // El detalle del ticket incluye el chat con el soporte, por eso todas las acciones apuntan a él.
+  // Un id no resuelto nunca es un destino válido (las tarjetas ya deshabilitan esas acciones).
+  const irADetalleDeTicket = (idTicket: number) => {
+    if (!esIdTicketValido(idTicket)) return;
     navigate(`${RUTA_TICKETS}/${idTicket}`);
+  };
 
   return (
     <div className="p-6 space-y-6">
       {/* 1. CABECERA DE LA PÁGINA */}
       <PageHeader
         category="Mi espacio de soporte"
-        title={`Hola, ${perfil.nombre_completo}`}
-        description={`Seguimiento en tiempo real de tus tickets, tu equipo y tu técnico asignado. Empresa: ${perfil.empresa} · ${perfil.sucursal} · ${perfil.area}`}
+        title={nombreSaludo ? `Hola, ${nombreSaludo}` : "Hola"}
+        description={
+          contextoPerfil
+            ? `${DESCRIPCION_BASE} ${contextoPerfil}`
+            : DESCRIPCION_BASE
+        }
         actions={
           <>
             <Button
@@ -75,14 +126,21 @@ function DashboardPage() {
 
       {/* 2. FILA SUPERIOR: 4 TARJETAS DE MÉTRICAS (StatCards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {kpisState.error && !kpisCargando && (
+          <SeccionError
+            mensaje={kpisState.error}
+            onReintentar={kpisState.refetch}
+            className="col-span-full"
+          />
+        )}
         <StatCard
           title="Pendientes de asignación"
-          value={kpis.pendientes_asignacion}
+          value={valorKpi(kpis?.pendientes_asignacion)}
           icon={<Clock className="h-5 w-5 text-amber-600" />}
           iconContainerClassName="bg-amber-50 text-amber-600"
           trend="Esperando técnico"
           trendClassName="font-bold text-amber-700"
-          footerText="Tickets Pendiente · Reabierto"
+          footerText="Tickets Pendiente"
           badge={
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
               En espera
@@ -91,12 +149,12 @@ function DashboardPage() {
         />
         <StatCard
           title="En atención"
-          value={kpis.en_atencion}
+          value={valorKpi(kpis?.en_atencion)}
           icon={<LifeBuoy className="h-5 w-5 text-blue-600" />}
           iconContainerClassName="bg-blue-50 text-blue-600"
           trend="activos"
           trendClassName="font-bold text-blue-600"
-          footerText="Asignado + En Progreso"
+          footerText="Asignado / En Progreso / Reabierto / En Espera Repuesto"
           badge={
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
               Activo
@@ -104,11 +162,11 @@ function DashboardPage() {
           }
         />
         <StatCard
-          title="Visita técnica / en espera"
-          value={kpis.visita_o_espera}
+          title="Visita técnica"
+          value={valorKpi(kpis?.visita_o_espera)}
           icon={<MapPin className="h-5 w-5 text-purple-600" />}
           iconContainerClassName="bg-purple-50 text-purple-600"
-          footerText="Derivado InSitu · En Espera Repuesto"
+          footerText="Derivado InSitu"
           badge={
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">
               Programado
@@ -117,12 +175,20 @@ function DashboardPage() {
         />
         <StatCard
           title="Cerrados"
-          value={kpis.cerrados}
+          value={valorKpi(kpis?.cerrados)}
           icon={<CheckCircle2 className="h-5 w-5 text-emerald-600" />}
           iconContainerClassName="bg-emerald-50 text-emerald-600"
-          trend={formatearDeltaSemana(kpis.cerrados_semana_delta)}
-          trendClassName={obtenerClaseDelta(kpis.cerrados_semana_delta)}
-          footerText="Tickets resueltos por ti"
+          trend={
+            kpis
+              ? formatearCerradosSemana(kpis.cerrados_semana_delta)
+              : undefined
+          }
+          trendClassName={
+            kpis
+              ? obtenerClaseCerradosSemana(kpis.cerrados_semana_delta)
+              : undefined
+          }
+          footerText="Total de tickets cerrados"
           badge={
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
               Resuelto
@@ -136,22 +202,36 @@ function DashboardPage() {
         {/* COLUMNA IZQUIERDA: tickets recientes y volumen */}
         <div className="lg:col-span-8 space-y-6">
           <MisTicketsRecientesCard
-            tickets={tickets_recientes}
-            totalTickets={volumen_semanal.registrados_mes}
+            tickets={ticketsState.data ?? []}
+            loading={ticketsCargando}
+            error={ticketsState.error}
+            onReintentar={ticketsState.refetch}
+            totalTickets={volumenState.data?.registrados_mes}
             onSelectTicket={(ticket) => irADetalleDeTicket(ticket.id_ticket)}
           />
-          <VolumenMisTicketsCard volumen={volumen_semanal} />
+          <VolumenMisTicketsCard
+            volumen={volumenState.data}
+            loading={volumenCargando}
+            error={volumenState.error}
+            onReintentar={volumenState.refetch}
+          />
         </div>
 
         {/* COLUMNA DERECHA: técnico asignado y avisos */}
         <div className="lg:col-span-4 space-y-6">
           <TuTecnicoAsignadoCard
-            tecnico={tecnico_asignado}
+            data={tecnicoState.data}
+            loading={tecnicoCargando}
+            error={tecnicoState.error}
+            onReintentar={tecnicoState.refetch}
             onAbrirChat={irADetalleDeTicket}
             onVerDetalle={irADetalleDeTicket}
           />
           <AvisosImportantesCard
-            avisos={avisos}
+            avisos={avisosState.data ?? []}
+            loading={avisosCargando}
+            error={avisosState.error}
+            onReintentar={avisosState.refetch}
             onSelectAviso={irADetalleDeTicket}
           />
         </div>

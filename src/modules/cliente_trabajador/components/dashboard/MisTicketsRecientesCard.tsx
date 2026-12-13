@@ -10,10 +10,14 @@ import {
   obtenerGrupoKpiTrabajador,
   obtenerInicialesTrabajador,
 } from "../../utils/trabajadorDashboard.helpers";
+import { SeccionError, SkeletonBadge, SkeletonFilas } from "./SeccionEstado";
 
 interface MisTicketsRecientesCardProps {
   tickets: TicketRecienteItem[];
-  totalTickets?: number; // Total de tickets del periodo (por defecto, los mostrados)
+  loading?: boolean; // Carga inicial (sin datos previos): muestra el skeleton
+  error?: string | null; // Error de la última carga; los tickets previos se conservan
+  onReintentar?: () => void;
+  totalTickets?: number; // Tickets registrados en el mes; si no se conoce, no se muestra el conteo
   onSelectTicket?: (ticket: TicketRecienteItem) => void;
   className?: string;
 }
@@ -164,7 +168,10 @@ const construirNotaAtencion = (activos: number): string => {
 
 export const MisTicketsRecientesCard = ({
   tickets,
-  totalTickets = tickets.length,
+  loading = false,
+  error = null,
+  onReintentar,
+  totalTickets,
   onSelectTicket,
   className,
 }: MisTicketsRecientesCardProps) => {
@@ -173,6 +180,9 @@ export const MisTicketsRecientesCard = ({
     const grupo = obtenerGrupoKpiTrabajador(ticket.estado);
     return grupo === "en_atencion" || grupo === "visita_o_espera";
   }).length;
+
+  // Sin tickets y con error no hay datos fiables: no se muestran conteos, nota ni "lista vacía"
+  const sinDatosFiables = loading || (!!error && tickets.length === 0);
 
   return (
     <Card
@@ -193,26 +203,49 @@ export const MisTicketsRecientesCard = ({
                 Mis Tickets Recientes
               </h2>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Tus casos más recientes, del más urgente al último cerrado
+                Tus casos con actividad más reciente
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start shrink-0">
-            <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold">
-              Total: {totalTickets} {totalTickets === 1 ? "ticket" : "tickets"}
-            </span>
-            <span className="bg-slate-100 border border-slate-200/70 text-slate-600 px-3 py-1 rounded-full text-xs font-extrabold">
-              Este mes
-            </span>
-          </div>
+          {loading ? (
+            <div className="flex items-center gap-2 self-start shrink-0">
+              <SkeletonBadge />
+              <SkeletonBadge className="w-20" />
+            </div>
+          ) : (
+            totalTickets !== undefined && (
+              <div className="flex items-center gap-2 self-start shrink-0">
+                <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold">
+                  Total: {totalTickets}{" "}
+                  {totalTickets === 1 ? "ticket" : "tickets"}
+                </span>
+                <span className="bg-slate-100 border border-slate-200/70 text-slate-600 px-3 py-1 rounded-full text-xs font-extrabold">
+                  Este mes
+                </span>
+              </div>
+            )
+          )}
         </div>
 
+        {/* Error de la última carga (los tickets previos, si existen, se mantienen debajo) */}
+        {error && !loading && (
+          <SeccionError
+            mensaje={error}
+            onReintentar={onReintentar}
+            className="mt-5"
+          />
+        )}
+
         {/* Listado de tickets */}
-        {tickets.length === 0 ? (
-          <p className="my-6 text-center text-sm font-medium text-slate-400">
-            Aún no has creado tickets.
-          </p>
+        {loading ? (
+          <SkeletonFilas cantidad={3} alto="h-28" className="my-5" />
+        ) : tickets.length === 0 ? (
+          !error && (
+            <p className="my-6 text-center text-sm font-medium text-slate-400">
+              Aún no has creado tickets.
+            </p>
+          )
         ) : (
           <ul className="my-5 space-y-3">
             {tickets.map((ticket) => (
@@ -228,10 +261,12 @@ export const MisTicketsRecientesCard = ({
       </div>
 
       {/* Nota informativa */}
-      <div className="flex items-start gap-2 pt-4 border-t border-slate-100 text-xs text-slate-500 font-medium">
-        <Info className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
-        <p>{construirNotaAtencion(activos)}</p>
-      </div>
+      {!sinDatosFiables && tickets.length > 0 && (
+        <div className="flex items-start gap-2 pt-4 border-t border-slate-100 text-xs text-slate-500 font-medium">
+          <Info className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+          <p>{construirNotaAtencion(activos)}</p>
+        </div>
+      )}
     </Card>
   );
 };

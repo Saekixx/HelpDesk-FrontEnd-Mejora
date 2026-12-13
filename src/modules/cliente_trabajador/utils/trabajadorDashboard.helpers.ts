@@ -361,6 +361,37 @@ export const buscarIdTicketPorPin = (
 ): number | null =>
   tickets.find((ticket) => ticket.pin === pin)?.id_ticket ?? null;
 
+/**
+ * Indica si un `id_ticket` permite navegar al detalle (`/tickets/:id`). Los ids que el backend no
+ * pudo resolver quedan como `ID_TICKET_DESCONOCIDO` (0) y nunca deben usarse como destino.
+ */
+export const esIdTicketValido = (idTicket: number): boolean =>
+  Number.isSafeInteger(idTicket) && idTicket > ID_TICKET_DESCONOCIDO;
+
+/** Nombre para el saludo de la cabecera; "" si el backend no lo envió (no muestra el texto de relleno). */
+export const obtenerNombreSaludoTrabajador = (
+  perfil: TrabajadorPerfilContexto | null | undefined,
+): string =>
+  perfil && perfil.nombre_completo !== TEXTO_SIN_NOMBRE_TRABAJADOR
+    ? perfil.nombre_completo
+    : "";
+
+/**
+ * Contexto laboral para la cabecera: "Empresa: Distribuidora Andina SAC · Sede Lima Norte ·
+ * Administración". Omite los datos que el backend no envió; devuelve "" si no hay ninguno.
+ */
+export const construirContextoPerfilTrabajador = (
+  perfil: TrabajadorPerfilContexto | null | undefined,
+): string => {
+  if (!perfil) return "";
+  const partes: string[] = [];
+  if (perfil.empresa !== TEXTO_SIN_EMPRESA)
+    partes.push(`Empresa: ${perfil.empresa}`);
+  if (perfil.sucursal !== TEXTO_SIN_SUCURSAL) partes.push(perfil.sucursal);
+  if (perfil.area !== TEXTO_SIN_AREA) partes.push(perfil.area);
+  return partes.join(" · ");
+};
+
 /** Contexto del trabajador (cabecera) tomado de la respuesta de KPIs. */
 export const adaptarPerfilTrabajador = (
   kpis: ClienteTrabajadorKpisApi,
