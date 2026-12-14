@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import DashboardPage from "./pages/DashboardPage";
 import EquiposPage from "./pages/EquiposPage";
 import TicketPage from "./pages/TicketPage";
@@ -17,6 +17,9 @@ function RemotoRoutes() {
       <Route path="tickets" element={<TicketPage />} />
       <Route path="tickets/:id" element={<TicketDetailPage />} />
       <Route path="cronograma-citas" element={<CronogramaPage />} />
+      {/* Redirección por defecto: la raíz del módulo y cualquier ruta desconocida van al dashboard */}
+      <Route index element={<Navigate to="dashboard" replace />} />
+      <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Routes>
   );
 }

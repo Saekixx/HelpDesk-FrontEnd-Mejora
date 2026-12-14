@@ -31,6 +31,13 @@ const VisitaRow = ({
 }) => {
   const configTicket = obtenerConfigEstadoTicketInsitu(visita.estado_ticket);
   const configCita = obtenerConfigEstadoCita(visita.estado_cita);
+  // Sucursal + zona (mock) o dirección (backend); se omite lo que venga vacío
+  const ubicacion = [
+    visita.sucursal_nombre,
+    visita.zona_nombre || visita.sucursal_direccion,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <article className="border border-slate-200/80 rounded-xl p-4 hover:border-slate-300 transition-colors space-y-2.5">
@@ -75,8 +82,8 @@ const VisitaRow = ({
 
       <div className="flex items-end justify-between gap-3">
         <p className="text-xs font-medium text-slate-500 min-w-0">
-          {visita.cliente_nombre} ({visita.sucursal_nombre} ·{" "}
-          {visita.zona_nombre}) · {visita.equipo_codigo}, {visita.equipo_modelo}
+          {visita.cliente_nombre} ({ubicacion}) · {visita.equipo_codigo},{" "}
+          {visita.equipo_modelo}
         </p>
         <Button
           type="button"

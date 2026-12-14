@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import DashboardPage from "./pages/DashboardPage";
 import EquipoPage from "./pages/EquipoPage";
 import TicketPage from "./pages/TicketPage";
@@ -15,6 +15,9 @@ function TrabajadorRoutes() {
       <Route path="tickets/:id" element={<TicketDetailPage />} />
       <Route path="cronograma-citas" element={<CronogranaPage />} />
       <Route path="perfil" element={<ProfilePage />} />
+      {/* Redirección por defecto: la raíz del módulo y cualquier ruta desconocida van al dashboard */}
+      <Route index element={<Navigate to="dashboard" replace />} />
+      <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Routes>
   );
 }

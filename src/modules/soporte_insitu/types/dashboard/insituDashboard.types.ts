@@ -62,7 +62,8 @@ export interface VisitaHoyItem {
   franja_horaria: string; // Ej: "09:00-12:00"
   cliente_nombre: string; // Empresa solicitante
   sucursal_nombre: string;
-  zona_nombre: string;
+  zona_nombre: string; // El backend no informa zona: con datos reales llega vacío
+  sucursal_direccion?: string; // Dirección de la sucursal (solo con datos del backend)
   equipo_codigo: string; // Ej: "SW-AND-03"
   equipo_modelo: string; // Ej: "Cisco Catalyst 2960"
   estado_cita: CitaSoporteEstado;
@@ -109,8 +110,16 @@ export interface SemanaCampoDiaItem {
 export interface SemanaCampo {
   completadas_semana: number;
   programadas_semana: number;
-  en_espera_repuesto_semana: number;
+  // El backend de in-situ no expone este dato: si falta, la tarjeta no muestra el contador
+  en_espera_repuesto_semana?: number;
   dias: SemanaCampoDiaItem[];
+}
+
+// KPIs que entrega realmente el backend (`/kpis`)
+export interface InsituKpisResumen {
+  citas_hoy: number;
+  en_camino: number;
+  completadas_semana: number;
 }
 
 // Objeto raíz que consume el DashboardPage de SOPORTE_INSITU

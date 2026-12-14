@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import DashboardPage from "./pages/DashboardPage";
 import EquiposPage from "./pages/EquiposPage";
 import HardwarePage from "./pages/HardwarePage";
@@ -14,8 +14,9 @@ function InsituRoutes() {
       <Route path="hardware" element={<HardwarePage />} />
       <Route path="software" element={<SoftwarePage />} />
       <Route path="cronograma-citas" element={<CronogramaCitasPage />} />
-      {/* Redirección por defecto dentro del módulo si es necesario */}
-      <Route path="*" element={<div>Dashboard Soporte INSITU</div>} />
+      {/* Redirección por defecto: la raíz del módulo y cualquier ruta desconocida van al dashboard */}
+      <Route index element={<Navigate to="dashboard" replace />} />
+      <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Routes>
   );
 }

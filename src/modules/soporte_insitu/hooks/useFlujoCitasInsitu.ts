@@ -1,25 +1,25 @@
-import { useEffect, useState } from "react";
-import { obtenerFlujoCitasInsitu } from "../services/soporteInsituDashboard.service";
-import type { SoporteInsituFlujoSemanalApi } from "../types/dashboard/soporteInsituApi.types";
+import { useCallback } from "react";
+import {
+  DIAS_FLUJO_DEFECTO,
+  obtenerFlujoCitasInsitu,
+} from "../services/soporteInsituDashboard.service";
+import type { SemanaCampo } from "../types/dashboard/insituDashboard.types";
+import { adaptarFlujoCitas } from "../utils/insituDashboard.helpers";
+import {
+  useSeccionDashboard,
+  type SeccionDashboardState,
+} from "./useSeccionDashboard";
 
-export function useFlujoCitasInsitu(days: number) {
-  const [data, setData] = useState<SoporteInsituFlujoSemanalApi | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(0);
+const MENSAJE_ERROR = "No se pudo cargar el flujo de citas.";
 
-  const refetch = () => setRequestId((v) => v + 1);
+/** Flujo de citas asignadas vs. completadas. `days` (1..31, por defecto 7) se acota en el servicio. */
+export const useFlujoCitasInsitu = (
+  days: number = DIAS_FLUJO_DEFECTO,
+): SeccionDashboardState<SemanaCampo> => {
+  const cargar = useCallback(
+    async () => adaptarFlujoCitas(await obtenerFlujoCitasInsitu(days)),
+    [days],
+  );
 
-  useEffect(() => {
-    let activo = true;
-    setLoading(true);
-    setError(null);
-    obtenerFlujoCitasInsitu(days)
-      .then((d) => { if (activo) setData(d); })
-      .catch((e) => { if (activo) setError(e?.message ?? "Error"); })
-      .finally(() => { if (activo) setLoading(false); });
-    return () => { activo = false; };
-  }, [days, requestId]);
-
-  return { data, loading, error, refetch };
-}
+  return useSeccionDashboard(cargar, MENSAJE_ERROR);
+};

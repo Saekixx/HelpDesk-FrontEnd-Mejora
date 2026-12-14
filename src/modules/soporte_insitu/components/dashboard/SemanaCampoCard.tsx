@@ -44,6 +44,9 @@ export const SemanaCampoCard = ({
   description = "Visitas programadas vs. completadas (últimos 7 días)",
   className,
 }: SemanaCampoCardProps) => {
+  // El backend in-situ no informa repuestos en espera: sin dato no se muestra un 0 inventado
+  const tieneRepuestos = typeof semana.en_espera_repuesto_semana === "number";
+
   return (
     <Card
       className={cn(
@@ -89,10 +92,12 @@ export const SemanaCampoCard = ({
               </span>
             </div>
 
-            <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
-              <Wrench className="h-3.5 w-3.5" />
-              En espera de repuesto: {semana.en_espera_repuesto_semana}
-            </span>
+            {tieneRepuestos && (
+              <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5">
+                <Wrench className="h-3.5 w-3.5" />
+                En espera de repuesto: {semana.en_espera_repuesto_semana}
+              </span>
+            )}
           </div>
         </div>
 
@@ -187,7 +192,12 @@ export const SemanaCampoCard = ({
       </div>
 
       {/* Cajas resumen de la semana */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-3 pt-4 border-t border-slate-100",
+          tieneRepuestos ? "sm:grid-cols-3" : "sm:grid-cols-2",
+        )}
+      >
         <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-4 text-center">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Completadas (semana)
@@ -206,17 +216,19 @@ export const SemanaCampoCard = ({
           </p>
         </div>
 
-        <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-4 text-center">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            En espera de repuesto
-          </p>
-          <p
-            className="text-xl font-extrabold mt-1"
-            style={{ color: COLOR_PROGRAMADAS }}
-          >
-            {semana.en_espera_repuesto_semana}
-          </p>
-        </div>
+        {tieneRepuestos && (
+          <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-4 text-center">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              En espera de repuesto
+            </p>
+            <p
+              className="text-xl font-extrabold mt-1"
+              style={{ color: COLOR_PROGRAMADAS }}
+            >
+              {semana.en_espera_repuesto_semana}
+            </p>
+          </div>
+        )}
       </div>
     </Card>
   );

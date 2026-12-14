@@ -1,25 +1,25 @@
-import { useEffect, useState } from "react";
-import { obtenerColaTrabajoInsitu } from "../services/soporteInsituDashboard.service";
-import type { SoporteInsituColaCitaApi } from "../types/dashboard/soporteInsituApi.types";
+import { useCallback } from "react";
+import {
+  QUEUE_LIMIT_DEFECTO,
+  obtenerColaTrabajoInsitu,
+} from "../services/soporteInsituDashboard.service";
+import type { VisitaHoyItem } from "../types/dashboard/insituDashboard.types";
+import { adaptarColaCitas } from "../utils/insituDashboard.helpers";
+import {
+  useSeccionDashboard,
+  type SeccionDashboardState,
+} from "./useSeccionDashboard";
 
-export function useColaTrabajoInsitu(queueLimit: number) {
-  const [data, setData] = useState<SoporteInsituColaCitaApi[] | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [requestId, setRequestId] = useState(0);
+const MENSAJE_ERROR = "No se pudo cargar la cola de trabajo.";
 
-  const refetch = () => setRequestId((v) => v + 1);
+/** Cola de trabajo del técnico. `queueLimit` (1..50, por defecto 10) se acota en el servicio. */
+export const useColaTrabajoInsitu = (
+  queueLimit: number = QUEUE_LIMIT_DEFECTO,
+): SeccionDashboardState<VisitaHoyItem[]> => {
+  const cargar = useCallback(
+    async () => adaptarColaCitas(await obtenerColaTrabajoInsitu(queueLimit)),
+    [queueLimit],
+  );
 
-  useEffect(() => {
-    let activo = true;
-    setLoading(true);
-    setError(null);
-    obtenerColaTrabajoInsitu(queueLimit)
-      .then((d) => { if (activo) setData(d); })
-      .catch((e) => { if (activo) setError(e?.message ?? "Error"); })
-      .finally(() => { if (activo) setLoading(false); });
-    return () => { activo = false; };
-  }, [queueLimit, requestId]);
-
-  return { data, loading, error, refetch };
-}
+  return useSeccionDashboard(cargar, MENSAJE_ERROR);
+};
