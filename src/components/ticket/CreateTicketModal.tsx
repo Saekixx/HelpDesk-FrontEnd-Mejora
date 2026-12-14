@@ -32,7 +32,14 @@ import { Button } from "@/components/ui/button";
 import { useTicketMutations } from "@/hooks/ticket/useTicketMutations";
 import { TicketFormValues, ticketSchema } from "@/schema/ticket/ticket.schema";
 import { SelectOption } from "@/shared/types/select-option.types";
-import { getEquiposOptions } from "@/shared/services/catalog.service";
+import { getEquiposList } from "@/services/equipos/equipo.service";
+import type { EquipoBackendItem } from "@/types/equipo/equipo.type";
+
+// `GET /equipos/options` no admite el filtro `id_trabajador` en el backend.
+// Por eso consultamos el listado de equipos asignados y filtramos en cliente
+// por la FK `equipos.id_trabajador` (mismo criterio que useTrabajadorEquipos).
+const FETCH_PAGE_SIZE = 100;
+const MAX_FETCH_PAGES = 10;
 
 interface CreateTicketModalProps {
   open: boolean;
@@ -65,13 +72,38 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
       const fetchEquiposByTrabajador = async () => {
         setLoadingEquipos(true);
         try {
-          // Usamos tu query reutilizable pasándole el id_trabajador directamente
-          const data = await getEquiposOptions({ id_trabajador: usuarioId });
+          const collected: EquipoBackendItem[] = [];
+          let currentPage = 1;
+          let totalPages = 1;
+
+          do {
+            const response = await getEquiposList({
+              asignacion: "Asignados",
+              page: currentPage,
+              limit: FETCH_PAGE_SIZE,
+            });
+
+            const payload = response?.data;
+            collected.push(...(payload?.data ?? []));
+            totalPages = payload?.meta?.totalPages ?? 1;
+            currentPage += 1;
+          } while (currentPage <= totalPages && currentPage <= MAX_FETCH_PAGES);
+
+          const propios = collected.filter(
+            (equipo) => Number(equipo.id_trabajador) === Number(usuarioId),
+          );
+
           if (isMounted) {
-            setEquipos(data || []);
+            setEquipos(
+              propios.map((equipo) => ({
+                value: equipo.id_equipo,
+                label: equipo.nombre_equipo,
+              })),
+            );
           }
         } catch (error) {
           console.error("Error al cargar los equipos del trabajador:", error);
+          if (isMounted) setEquipos([]);
         } finally {
           if (isMounted) {
             setLoadingEquipos(false);

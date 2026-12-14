@@ -271,7 +271,7 @@ export const useCatalogOptions = () => {
   useEffect(() => {
     let isMounted = true;
 
-    if (!selectedAreaId && !selectedTrabajadorId) {
+    if (!selectedAreaId) {
       setEquipos([]);
       return;
     }
@@ -279,9 +279,11 @@ export const useCatalogOptions = () => {
     const fetchEquipos = async () => {
       setLoadingEquipos(true);
       try {
+        // `GET /equipos/options` no admite `id_trabajador`; solo se acota por
+        // área. Si se necesita "equipos de un trabajador", usar el listado y
+        // filtrar en cliente (ver useTrabajadorEquipos).
         const data = await getEquiposOptions({
           id_area: selectedAreaId ?? undefined,
-          id_trabajador: selectedTrabajadorId ?? undefined,
         });
         if (isMounted) {
           setEquipos(data || []);
@@ -300,7 +302,7 @@ export const useCatalogOptions = () => {
     return () => {
       isMounted = false;
     };
-  }, [selectedAreaId, selectedTrabajadorId]);
+  }, [selectedAreaId]);
 
   // 7. Cargar zonas
   useEffect(() => {
@@ -452,6 +454,7 @@ export const useCatalogOptions = () => {
     setSelectedClienteId,
     setSelectedSucursalId,
     setSelectedAreaId,
+    selectedTrabajadorId,
     setSelectedTrabajadorId,
     loading,
   };

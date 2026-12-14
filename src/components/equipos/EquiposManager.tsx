@@ -642,11 +642,13 @@ export function EquiposManager({
             key: "id_cliente",
             placeholder: "Cliente: Todas las Empresas",
             options: clientes,
+            clearOnChange: ["id_sucursal", "id_area"],
           },
           {
             key: "id_sucursal",
             placeholder: "Sucursal: Todas",
             options: sucursales,
+            clearOnChange: ["id_area"],
           },
           {
             key: "id_area",

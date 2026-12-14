@@ -349,11 +349,13 @@ export function HardwareManager({
             key: "id_cliente",
             placeholder: "Empresa: Todas",
             options: clientes,
+            clearOnChange: ["id_sucursal", "id_area"],
           },
           {
             key: "id_sucursal",
             placeholder: "Sucursal: Todas",
             options: sucursales,
+            clearOnChange: ["id_area"],
           },
           {
             key: "id_area",

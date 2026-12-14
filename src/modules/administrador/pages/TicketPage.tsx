@@ -186,11 +186,13 @@ function TicketsPage() {
             key: "id_cliente",
             placeholder: "Empresa / Cliente",
             options: clientes,
+            clearOnChange: ["id_sucursal", "id_area"],
           },
           {
             key: "id_sucursal",
             placeholder: "Sucursal",
             options: sucursales,
+            clearOnChange: ["id_area"],
           },
           {
             key: "id_area",

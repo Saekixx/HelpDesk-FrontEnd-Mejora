@@ -194,6 +194,7 @@ function AreasPage() {
             key: "id_cliente",
             placeholder: "Empresa: Todas",
             options: clientes,
+            clearOnChange: ["id_sucursal"],
           },
           {
             key: "id_sucursal",

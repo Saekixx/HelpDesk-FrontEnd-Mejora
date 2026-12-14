@@ -59,6 +59,16 @@ export const TableFiltersBar = ({
 
   const handleInputChange = (key: string, value: any) => {
     const updated = { ...filterValues, [key]: value };
+
+    // Limpieza en cascada: al cambiar un padre se descartan las selecciones
+    // dependientes para no enviar combinaciones obsoletas al backend.
+    const dependentKeys = dropdowns.find(
+      (dropdown) => dropdown.key === key,
+    )?.clearOnChange;
+    dependentKeys?.forEach((dependentKey) => {
+      if (dependentKey !== key) delete updated[dependentKey];
+    });
+
     setFilterValues(updated);
 
     if (onFilterChange) {

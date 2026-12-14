@@ -109,15 +109,23 @@ export const getZonasOptions = async (): Promise<SelectOption<number>[]> => {
 };
 
 export const getEquiposOptions = async (filters?: {
+  id_cliente?: number;
+  id_sucursal?: number;
   id_area?: number;
-  id_trabajador?: number;
+  estado?: string;
+  search?: string;
 }): Promise<SelectOption<number>[]> => {
   const response = await api.get<{
     data: { id_equipo: number; nombre_equipo: string }[];
   }>("/equipos/options", {
+    // El backend rechaza `id_trabajador` en este endpoint (400). Solo se
+    // envían los filtros declarados por `GetEquipoOptionsQueryDto`.
     params: {
+      id_cliente: filters?.id_cliente,
+      id_sucursal: filters?.id_sucursal,
       id_area: filters?.id_area,
-      id_trabajador: filters?.id_trabajador,
+      estado: filters?.estado,
+      search: filters?.search,
     },
   });
 

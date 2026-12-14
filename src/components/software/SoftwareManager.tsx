@@ -294,6 +294,7 @@ export function SoftwareManager({
             key: "id_cliente",
             placeholder: "Todas las Empresas / Clientes",
             options: clientes,
+            clearOnChange: ["id_sucursal"],
           },
           {
             key: "id_sucursal",
