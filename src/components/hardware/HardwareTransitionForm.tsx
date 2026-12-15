@@ -1,4 +1,4 @@
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -61,7 +61,9 @@ export const HardwareTransitionForm = ({
     setValue,
     formState: { errors },
   } = useForm<HardwareTransitionFormData>({
-    resolver: zodResolver(hardwareTransitionSchema),
+    resolver: zodResolver(
+      hardwareTransitionSchema,
+    ) as unknown as Resolver<HardwareTransitionFormData>,
     defaultValues: {
       estado: ESTADOS_DISPONIBLES[0]?.value || "DISPONIBLE",
       motivo: "",
@@ -154,7 +156,7 @@ export const HardwareTransitionForm = ({
                       setValue("id_sucursal_temp", "");
                       setValue("id_area_temp", "");
                       setValue("id_equipo", undefined as any);
-                      if (onClienteChange) onClienteChange(val);
+                      if (onClienteChange && val !== null) onClienteChange(val);
                     }}
                   >
                     <SelectTrigger className="h-10 text-xs bg-white font-semibold">
@@ -199,7 +201,7 @@ export const HardwareTransitionForm = ({
                         field.onChange(val);
                         setValue("id_area_temp", "");
                         setValue("id_equipo", undefined as any);
-                        if (onSucursalChange) onSucursalChange(val);
+                        if (onSucursalChange && val !== null) onSucursalChange(val);
                       }}
                     >
                       <SelectTrigger className="h-10 text-xs bg-white font-semibold">
@@ -244,7 +246,7 @@ export const HardwareTransitionForm = ({
                       onValueChange={(val) => {
                         field.onChange(val);
                         setValue("id_equipo", undefined as any);
-                        if (onAreaChange) onAreaChange(val);
+                        if (onAreaChange && val !== null) onAreaChange(val);
                       }}
                     >
                       <SelectTrigger className="h-10 text-xs bg-white font-semibold">

@@ -36,4 +36,10 @@ export interface FilterDropdownConfig {
   // Opcionales para mapear automáticamente si la data viene como { id, nombre }
   labelKey?: string;
   valueKey?: string;
+  /**
+   * Claves de otros dropdowns que se limpian cuando este cambia.
+   * Se usa para cascadas padre → hijo (p. ej. id_cliente limpia
+   * id_sucursal e id_area) y evitar enviar selecciones obsoletas.
+   */
+  clearOnChange?: string[];
 }

@@ -138,8 +138,8 @@ export const AreaForm = ({
                 onValueChange={(val) => {
                   field.onChange(val);
                   // Limpiamos la sucursal seleccionada al cambiar de empresa
-                  setValue("id_sucursal", "");
-                  if (onClienteChange) {
+                  setValue("id_sucursal", "" as unknown as number);
+                  if (onClienteChange && val !== null) {
                     onClienteChange(val);
                   }
                 }}
@@ -152,7 +152,7 @@ export const AreaForm = ({
                         : undefined)}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent onCloseAutoFocus={(e) => e.preventDefault()}>
+                <SelectContent finalFocus={false}>
                   {clientes.map((c) => (
                     <SelectItem
                       key={String(c.value)}
@@ -206,7 +206,7 @@ export const AreaForm = ({
                         : undefined)}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent onCloseAutoFocus={(e) => e.preventDefault()}>
+                <SelectContent finalFocus={false}>
                   {sucursales.map((s) => (
                     <SelectItem
                       key={String(s.value)}

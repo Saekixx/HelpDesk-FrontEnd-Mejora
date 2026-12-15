@@ -56,7 +56,6 @@ export const TicketSidebar = ({
   onCloseTicket,
   onDeriveInSitu,
   onResumeAttenting,
-  onRegisterVisitReport,
   onReopenTicket,
   onDownloadReportPdf,
   onOpenHojaVida,
@@ -65,7 +64,6 @@ export const TicketSidebar = ({
   showCloseTicket = true,
   showDeriveInSitu = true,
   showResumeAttenting = true,
-  showRegisterVisitReport = true,
   showReopenTicket = true,
   showDownloadReportPdf = true,
 }: TicketSidebarProps) => {

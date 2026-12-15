@@ -211,7 +211,7 @@ export function ReemplazarPiezaModal({
                 <Select
                   value={hardwareNuevoId}
                   disabled={loading.hardwareOptions || isSubmitting}
-                  onValueChange={setHardwareNuevoId}
+                  onValueChange={(val) => setHardwareNuevoId(val ?? "")}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
                     <SelectValue

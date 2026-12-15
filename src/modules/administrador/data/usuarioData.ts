@@ -1,6 +1,11 @@
-import { UsuarioItem } from "../types/usuario/usuario";
+import type { UsuarioItem } from "@/types/usuario/usuario.types";
 
-export const mockUsuariosList: UsuarioItem[] = [
+type MockUsuarioItem = Omit<UsuarioItem, "zonas"> & {
+  zonas?: UsuarioItem["zonas"];
+  nombre_zona?: string | null;
+};
+
+export const mockUsuariosList: MockUsuarioItem[] = [
   {
     id_usuario: 1,
     nombre: "Jack",

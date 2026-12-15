@@ -266,6 +266,7 @@ export function CronogramaManager({
         key: "id_cliente",
         placeholder: "Todas las Empresas",
         options: clientes,
+        clearOnChange: ["id_sucursal"],
       });
     }
 

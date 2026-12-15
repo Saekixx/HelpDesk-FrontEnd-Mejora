@@ -2,7 +2,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatCard } from "@/components/StatCard";
 import { Button } from "@/components/ui/button";
 import {
-  ArrowDown,
   Building2,
   Calendar,
   Download,
