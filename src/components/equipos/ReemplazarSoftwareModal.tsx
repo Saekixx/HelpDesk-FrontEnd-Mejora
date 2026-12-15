@@ -237,7 +237,11 @@ export function ReemplazarSoftwareModal({
                           ? "Cargando software..."
                           : "Seleccionar software de stock"
                       }
-                    />
+                    >
+                      {softwareOptions.find(
+                        (opt) => String(opt.value) === softwareId,
+                      )?.label || undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {softwareOptions.map((opt) => (
@@ -374,7 +378,13 @@ export function ReemplazarSoftwareModal({
                         onValueChange={field.onChange}
                       >
                         <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
-                          <SelectValue placeholder="Seleccionar tipo" />
+                          <SelectValue placeholder="Seleccionar tipo">
+                            {TIPOS_LICENCIA_OPTIONS.find(
+                              (opt) =>
+                                opt.value ===
+                                (field.value || "Monousuario_OEM"),
+                            )?.label || undefined}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           {TIPOS_LICENCIA_OPTIONS.map((opt) => (

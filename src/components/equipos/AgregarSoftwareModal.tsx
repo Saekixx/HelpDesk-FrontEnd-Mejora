@@ -211,7 +211,11 @@ export function AgregarSoftwareModal({
                           ? "Cargando software disponible..."
                           : "Seleccionar software"
                       }
-                    />
+                    >
+                      {softwareOptions.find(
+                        (opt) => String(opt.value) === softwareId,
+                      )?.label || undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {softwareOptions.map((opt) => (

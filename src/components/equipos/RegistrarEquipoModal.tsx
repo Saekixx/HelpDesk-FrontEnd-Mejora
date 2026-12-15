@@ -221,7 +221,11 @@ export function RegistrarEquipoModal({
                     onValueChange={field.onChange}
                   >
                     <SelectTrigger className="h-10 text-xs bg-slate-50/70 border-slate-200 rounded-xl cursor-pointer">
-                      <SelectValue placeholder="Seleccionar tipo" />
+                      <SelectValue placeholder="Seleccionar tipo">
+                        {TIPOS_EQUIPO_OPTIONS.find(
+                          (opt) => opt.value === field.value,
+                        )?.label || undefined}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {TIPOS_EQUIPO_OPTIONS.map((opt) => (
@@ -298,7 +302,11 @@ export function RegistrarEquipoModal({
                             ? "Cargando..."
                             : "Seleccionar Cliente"
                         }
-                      />
+                      >
+                        {clientes.find(
+                          (cli) => String(cli.value) === String(field.value),
+                        )?.label || undefined}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {clientes.map((cli) => (
@@ -354,7 +362,11 @@ export function RegistrarEquipoModal({
                               ? "Cargando..."
                               : "Seleccionar Sucursal"
                         }
-                      />
+                      >
+                        {sucursales.find(
+                          (suc) => String(suc.value) === String(field.value),
+                        )?.label || undefined}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {sucursales.map((suc) => (
@@ -405,7 +417,11 @@ export function RegistrarEquipoModal({
                             ? "Cargando..."
                             : "Seleccionar Área"
                       }
-                    />
+                    >
+                      {areas.find(
+                        (ar) => String(ar.value) === String(field.value),
+                      )?.label || undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {areas.map((ar) => (

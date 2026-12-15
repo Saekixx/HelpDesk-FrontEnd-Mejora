@@ -106,7 +106,11 @@ export const HardwareTransitionForm = ({
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
               <SelectTrigger className="h-10 text-xs bg-white font-semibold">
-                <SelectValue placeholder="Selecciona nuevo estado..." />
+                <SelectValue placeholder="Selecciona nuevo estado...">
+                  {ESTADOS_DISPONIBLES.find(
+                    (est) => est.value === field.value,
+                  )?.label || undefined}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {ESTADOS_DISPONIBLES.map((est) => (

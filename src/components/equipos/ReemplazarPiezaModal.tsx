@@ -220,7 +220,11 @@ export function ReemplazarPiezaModal({
                           ? "Cargando piezas disponibles..."
                           : "Seleccionar pieza de stock"
                       }
-                    />
+                    >
+                      {hardwareOptions.find(
+                        (opt) => String(opt.value) === hardwareNuevoId,
+                      )?.label || undefined}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {hardwareOptions.map((opt) => (
@@ -309,7 +313,11 @@ export function ReemplazarPiezaModal({
                         onValueChange={field.onChange}
                       >
                         <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
-                          <SelectValue placeholder="Seleccionar tipo" />
+                          <SelectValue placeholder="Seleccionar tipo">
+                            {TIPOS_COMPONENTE_OPTIONS.find(
+                              (opt) => opt.value === field.value,
+                            )?.label || undefined}
+                          </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
                           {TIPOS_COMPONENTE_OPTIONS.map((opt) => (
