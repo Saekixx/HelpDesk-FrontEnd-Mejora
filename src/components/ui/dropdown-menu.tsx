@@ -12,7 +12,7 @@ const DropdownMenuGroup = MenuPrimitive.Group
 
 const DropdownMenuPortal = MenuPrimitive.Portal
 
-const DropdownMenuSub = MenuPrimitive.Sub
+const DropdownMenuSub = MenuPrimitive.SubmenuRoot
 
 const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup
 
@@ -124,7 +124,7 @@ DropdownMenuCheckboxItem.displayName = MenuPrimitive.CheckboxItem.displayName
 
 const DropdownMenuRadioItem = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
+  React.HTMLAttributes<HTMLDivElement> & { value: string | number }
 >(({ className, children, ...props }, ref) => (
   <MenuPrimitive.RadioItem
     ref={ref}

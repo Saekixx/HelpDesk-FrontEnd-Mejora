@@ -251,7 +251,10 @@ export const PlanModal = ({
               <Label className="text-xs font-bold text-slate-700">
                 FRECUENCIA MANTENIMIENTO
               </Label>
-              <Select value={frecuencia} onValueChange={setFrecuencia}>
+              <Select
+                value={frecuencia}
+                onValueChange={(val) => setFrecuencia(val ?? "")}
+              >
                 <SelectTrigger className="rounded-xl border-slate-200 text-xs h-10 font-medium">
                   <SelectValue placeholder="Seleccionar frecuencia" />
                 </SelectTrigger>
@@ -269,7 +272,10 @@ export const PlanModal = ({
               <Label className="text-xs font-bold text-slate-700">
                 MODALIDAD DE ASISTENCIA
               </Label>
-              <Select value={modalidad} onValueChange={setModalidad}>
+              <Select
+                value={modalidad}
+                onValueChange={(val) => setModalidad(val ?? "")}
+              >
                 <SelectTrigger className="rounded-xl border-slate-200 text-xs h-10 font-medium">
                   <SelectValue placeholder="Seleccionar modalidad" />
                 </SelectTrigger>

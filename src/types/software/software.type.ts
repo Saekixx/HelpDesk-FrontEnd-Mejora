@@ -73,6 +73,7 @@ export interface SoftwareEquipoAsociado {
 // Interfaz para la respuesta completa de la Bóveda de Software (GET /software/{id}/boveda)
 export interface SoftwareBovedaResponse {
   id_software: number;
+  id_sucursal?: number | null;
   nombre_software: string;
   limite_equipos: number;
   licencias_usadas: number;

@@ -193,7 +193,7 @@ export function MontarPiezaModal({
                 <Select
                   value={hardwareId}
                   disabled={loading.hardwareOptions || isSubmitting}
-                  onValueChange={setHardwareId}
+                  onValueChange={(val) => setHardwareId(val ?? "")}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
                     <SelectValue

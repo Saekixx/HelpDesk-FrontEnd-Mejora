@@ -350,7 +350,8 @@ export const HardwareForm = ({
                           setValue("id_sucursal_temp", "");
                           setValue("id_area_temp", "");
                           setValue("id_equipo_destino", undefined as any);
-                          if (onClienteChange) onClienteChange(val);
+                          if (onClienteChange && val !== null)
+                            onClienteChange(val);
                         }}
                       >
                         <SelectTrigger className="h-10 text-xs bg-white font-semibold">
@@ -395,7 +396,8 @@ export const HardwareForm = ({
                             field.onChange(val);
                             setValue("id_area_temp", "");
                             setValue("id_equipo_destino", undefined as any);
-                            if (onSucursalChange) onSucursalChange(val);
+                            if (onSucursalChange && val !== null)
+                              onSucursalChange(val);
                           }}
                         >
                           <SelectTrigger className="h-10 text-xs bg-white font-semibold">
@@ -440,7 +442,8 @@ export const HardwareForm = ({
                           onValueChange={(val) => {
                             field.onChange(val);
                             setValue("id_equipo_destino", undefined as any);
-                            if (onAreaChange) onAreaChange(val);
+                            if (onAreaChange && val !== null)
+                              onAreaChange(val);
                           }}
                         >
                           <SelectTrigger className="h-10 text-xs bg-white font-semibold">

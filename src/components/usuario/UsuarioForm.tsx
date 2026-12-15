@@ -329,7 +329,7 @@ export const UsuarioForm = ({
                         : undefined)}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent onCloseAutoFocus={(e) => e.preventDefault()}>
+                <SelectContent finalFocus={false}>
                   {roles.map((rol) => (
                     <SelectItem
                       key={String(rol.value)}
@@ -392,13 +392,14 @@ export const UsuarioForm = ({
 
                 return (
                   <Popover>
-                    <PopoverTrigger asChild>
-                      <div
-                        role="combobox"
-                        tabIndex={0}
-                        aria-expanded="false"
-                        className="flex h-auto min-h-[40px] w-full items-center justify-between rounded-md border border-slate-200 bg-white py-1.5 px-3 text-xs font-semibold shadow-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-slate-400"
-                      >
+                    <PopoverTrigger
+                      nativeButton={false}
+                      render={<div />}
+                      role="combobox"
+                      tabIndex={0}
+                      aria-expanded="false"
+                      className="flex h-auto min-h-[40px] w-full items-center justify-between rounded-md border border-slate-200 bg-white py-1.5 px-3 text-xs font-semibold shadow-xs cursor-pointer focus:outline-none focus:ring-1 focus:ring-slate-400"
+                    >
                         <div className="flex flex-wrap gap-1 items-center">
                           {selectedLabels.length > 0 ? (
                             selectedLabels.map((label, idx) => (
@@ -416,12 +417,11 @@ export const UsuarioForm = ({
                           )}
                         </div>
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                      </div>
                     </PopoverTrigger>
                     <PopoverContent
                       className="w-[450px] p-0"
                       align="start"
-                      onCloseAutoFocus={(e) => e.preventDefault()}
+                      finalFocus={false}
                     >
                       <Command>
                         <CommandInput
@@ -514,7 +514,7 @@ export const UsuarioForm = ({
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent
-                        onCloseAutoFocus={(e) => e.preventDefault()}
+                        finalFocus={false}
                       >
                         {clientes.map((c) => (
                           <SelectItem
@@ -564,7 +564,7 @@ export const UsuarioForm = ({
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent
-                          onCloseAutoFocus={(e) => e.preventDefault()}
+                          finalFocus={false}
                         >
                           {sucursales.map((s) => (
                             <SelectItem
@@ -611,7 +611,7 @@ export const UsuarioForm = ({
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent
-                          onCloseAutoFocus={(e) => e.preventDefault()}
+                          finalFocus={false}
                         >
                           {zonas.map((z) => (
                             <SelectItem
@@ -657,7 +657,7 @@ export const UsuarioForm = ({
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent
-                          onCloseAutoFocus={(e) => e.preventDefault()}
+                          finalFocus={false}
                         >
                           {areas.map((a) => (
                             <SelectItem

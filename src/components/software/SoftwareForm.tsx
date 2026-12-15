@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -115,7 +115,9 @@ export const SoftwareForm = ({
     reset,
     formState: { errors },
   } = useForm<SoftwareFormData>({
-    resolver: zodResolver(softwareSchema),
+    resolver: zodResolver(
+      softwareSchema,
+    ) as unknown as Resolver<SoftwareFormData>,
     defaultValues: {
       id_cliente: undefined,
       id_sucursal: undefined,
@@ -204,7 +206,8 @@ export const SoftwareForm = ({
                   onValueChange={(val) => {
                     field.onChange(val);
                     setValue("id_sucursal", undefined as any);
-                    if (onClienteChange) onClienteChange(val);
+                    if (onClienteChange && val !== null)
+                      onClienteChange(val);
                   }}
                 >
                   <SelectTrigger className="h-10 text-xs bg-slate-50/50 font-semibold">

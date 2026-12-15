@@ -202,7 +202,7 @@ export function AgregarSoftwareModal({
                 <Select
                   value={softwareId}
                   disabled={loading.softwareOptions || isSubmitting}
-                  onValueChange={setSoftwareId}
+                  onValueChange={(val) => setSoftwareId(val ?? "")}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
                     <SelectValue
