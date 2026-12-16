@@ -46,7 +46,11 @@ import {
 import { releaseSoftwareAssignment } from "@/services/software/software.service";
 import { AgregarSoftwareModal } from "@/components/equipos/AgregarSoftwareModal";
 import { LiberarSoftwareModal } from "@/components/equipos/LiberarSoftwareModal";
+import { LiberarPiezaModal } from "@/components/equipos/LiberarPiezaModal";
 import { MontarPiezaModal } from "@/components/equipos/MontarPiezaModal";
+import { useHardwareMutations } from "@/hooks/hardware/useHardwareMutations";
+import { getMutationErrorMessage } from "@/lib/mutation-error";
+import type { TransitionHardwareDTO } from "@/types/hardware/hardware.request";
 
 export interface EquiposManagerProps {
   /** Filtros/alcance iniciales aplicados al listado (p. ej. por rol). */
@@ -100,6 +104,11 @@ export function EquiposManager({
 
   const [isReleasingSoftware, setIsReleasingSoftware] = useState(false);
 
+  const {
+    transicionHardware,
+    isSubmitting: isLiberatingPieza,
+  } = useHardwareMutations();
+
   // Estado del modal Registrar Equipo
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -128,6 +137,9 @@ export function EquiposManager({
     componente: ComponenteActualInfo;
   } | null>(null);
 
+  const [liberarPiezaTarget, setLiberarPiezaTarget] =
+    useState<ComponenteActualInfo | null>(null);
+
   const [agregarSoftwareTarget, setAgregarSoftwareTarget] = useState<{
     equipoId: string;
     sucursalId?: number | null;
@@ -150,7 +162,6 @@ export function EquiposManager({
     clientes,
     sucursales,
     areas,
-    getHardwareOptions,
     getSoftwareOptions,
     setSelectedClienteId,
     setSelectedSucursalId,
@@ -320,7 +331,6 @@ export function EquiposManager({
   const handleOpenMontarPieza = (equipoId: number) => {
     const idStr = String(equipoId);
     const ctx = getEquipoContext(idStr);
-    getHardwareOptions({ estado: "DISPONIBLE" });
     setMontarPiezaTarget({ equipoId: idStr, ...ctx });
   };
 
@@ -363,7 +373,6 @@ export function EquiposManager({
     equipoId: number,
     comp: EquipoComponenteHardware,
   ) => {
-    getHardwareOptions({ estado: "DISPONIBLE" });
     setReemplazarPiezaTarget({
       equipoId: String(equipoId),
       componente: {
@@ -373,6 +382,34 @@ export function EquiposManager({
         numero_serie: comp.numero_serie,
       },
     });
+  };
+
+  const handleOpenLiberarPieza = (
+    _equipoId: number,
+    comp: EquipoComponenteHardware,
+  ) => {
+    setLiberarPiezaTarget({
+      id_hardware: comp.id_hardware,
+      marca_modelo: comp.marca_modelo,
+      tipo_componente: comp.tipo_componente,
+      numero_serie: comp.numero_serie,
+    });
+  };
+
+  const handleConfirmLiberarPieza = async (
+    idHardware: number | string,
+    data: TransitionHardwareDTO,
+  ) => {
+    try {
+      await transicionHardware(idHardware, data);
+      toast.success("Componente liberado exitosamente.");
+      setLiberarPiezaTarget(null);
+      syncAfterMutation();
+    } catch (err: unknown) {
+      toast.error(
+        getMutationErrorMessage(err, "No se pudo liberar el componente."),
+      );
+    }
   };
 
   const handleConfirmReemplazarStock = async (
@@ -485,6 +522,7 @@ export function EquiposManager({
       sucursalId: ctx.sucursalId,
       software: {
         id_software_equipos: sw.id_software_equipos,
+        id_software: sw.id_software,
         nombre_software: sw.nombre_software,
         licencia_especifica: sw.licencia_asignada,
       },
@@ -544,6 +582,7 @@ export function EquiposManager({
       equipoId: String(equipoId),
       software: {
         id_software_equipos: sw.id_software_equipos,
+        id_software: sw.id_software,
         nombre_software: sw.nombre_software,
         licencia_especifica: sw.licencia_asignada,
       },
@@ -746,6 +785,7 @@ export function EquiposManager({
         mode="full"
         onOpenMontarPieza={handleOpenMontarPieza}
         onOpenReemplazarPieza={handleOpenReemplazarPieza}
+        onOpenLiberarPieza={handleOpenLiberarPieza}
         onOpenAgregarSoftware={handleOpenAgregarSoftware}
         onOpenCambiarLicencia={handleOpenCambiarLicencia}
         onOpenLiberarSoftware={handleOpenLiberarSoftware}
@@ -838,6 +878,15 @@ export function EquiposManager({
         isSubmitting={isSubmitting}
         onReemplazarStock={handleConfirmReemplazarStock}
         onRegistrarReemplazar={handleConfirmRegistrarReemplazar}
+      />
+
+      {/* 12.1 MODAL LIBERAR PIEZA DE HARDWARE */}
+      <LiberarPiezaModal
+        isOpen={Boolean(liberarPiezaTarget)}
+        onClose={() => setLiberarPiezaTarget(null)}
+        componente={liberarPiezaTarget}
+        isSubmitting={isLiberatingPieza}
+        onConfirm={handleConfirmLiberarPieza}
       />
 
       {/* 13. MODAL AGREGAR SOFTWARE / LICENCIA */}

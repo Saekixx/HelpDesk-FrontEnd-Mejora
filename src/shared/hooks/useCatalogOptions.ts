@@ -372,7 +372,7 @@ export const useCatalogOptions = () => {
         });
         const list = Array.isArray(data) ? data : [];
         setRawSoftwareOptions(list);
-        const mapped: SelectOption<number>[] = list.map((item: any) => {
+        const mapped: SelectOption<number>[] = list.map((item) => {
           const idVal = item.id ?? item.id_software;
           const nameVal = item.nombre ?? item.nombre_software ?? "Software";
           const usadas = item.licencias_usadas;

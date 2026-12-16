@@ -10,12 +10,32 @@ export const TIPOS_COMPONENTE_OPTIONS = [
   { label: "Placa Base", value: "PLACA_BASE" },
 ] as const;
 
+export const ESTADOS_LIBERACION_COMPONENTE_OPTIONS = [
+  { label: "Disponible (Stock Central)", value: "DISPONIBLE" },
+  { label: "En Mantenimiento / Revisión", value: "EN_MANTENIMIENTO" },
+  { label: "Baja / Descarte Definitivo", value: "BAJA" },
+] as const;
+
 export const TIPOS_LICENCIA_OPTIONS = [
   { label: "Monousuario OEM", value: "Monousuario_OEM" },
   { label: "Pool Limitado", value: "Pool_Limitado" },
   { label: "Corporativa Flotante", value: "Corporativa_Flotante" },
   { label: "Empresarial Ilimitada", value: "Empresarial_Ilimitada" },
 ] as const;
+
+// --- HARDWARE: LIBERAR COMPONENTE INSTALADO ---
+export const liberarComponenteHardwareSchema = z.object({
+  estado: z.string().min(1, "Selecciona el estado de destino"),
+  motivo: z
+    .string()
+    .trim()
+    .min(5, "El motivo es obligatorio (mínimo 5 caracteres)")
+    .max(500, "Máximo 500 caracteres"),
+});
+
+export type LiberarComponenteHardwareFormValues = z.infer<
+  typeof liberarComponenteHardwareSchema
+>;
 
 // --- HARDWARE: REGISTRAR E INSTALAR ---
 export const registrarInstalarComponenteSchema = z.object({

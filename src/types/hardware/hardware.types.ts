@@ -96,6 +96,7 @@ export interface HardwareOptionItem {
 }
 
 export interface GetHardwareOptionsParams {
+  search?: string;
   estado?: EstadoHardwareApi;
   tipo_componente?: TipoComponenteApi;
   id_equipo_actual?: number;

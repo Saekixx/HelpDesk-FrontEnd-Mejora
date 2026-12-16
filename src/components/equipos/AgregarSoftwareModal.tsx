@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -63,8 +63,36 @@ export function AgregarSoftwareModal({
   const [softwareId, setSoftwareId] = useState<string>("");
   const [licenciaStock, setLicenciaStock] = useState<string>("");
   const [obsStock, setObsStock] = useState<string>("");
+  const lastSyncedSoftwareIdRef = useRef<string>("");
 
-  const { softwareOptions, getSoftwareOptions, loading } = useCatalogOptions();
+  const { softwareOptions, rawSoftwareOptions, getSoftwareOptions, loading } =
+    useCatalogOptions();
+
+  const findSelectedSoftwareOption = (id: string) =>
+    rawSoftwareOptions.find(
+      (opt) => String(opt.id ?? opt.id_software) === id,
+    );
+
+  const handleSoftwareChange = (val: string | null) => {
+    const nextId = val ?? "";
+    setSoftwareId(nextId);
+    lastSyncedSoftwareIdRef.current = nextId;
+    const selected = nextId ? findSelectedSoftwareOption(nextId) : undefined;
+    setLicenciaStock(selected?.licencia_master_key ?? "");
+  };
+
+  // Si al abrir o cargar las opciones ya existe un software seleccionado
+  // (por ejemplo, preselección por defecto), autocompleta su llave maestra.
+  useEffect(() => {
+    if (!softwareId) return;
+    if (lastSyncedSoftwareIdRef.current === softwareId) return;
+    const selected = findSelectedSoftwareOption(softwareId);
+    if (!selected) return;
+    lastSyncedSoftwareIdRef.current = softwareId;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLicenciaStock(selected.licencia_master_key ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [softwareId, rawSoftwareOptions]);
 
   const {
     register,
@@ -90,6 +118,7 @@ export function AgregarSoftwareModal({
     if (isOpen) {
       setModo("stock");
       setSoftwareId("");
+      lastSyncedSoftwareIdRef.current = "";
       setLicenciaStock("");
       setObsStock("");
       reset();
@@ -202,7 +231,7 @@ export function AgregarSoftwareModal({
                 <Select
                   value={softwareId}
                   disabled={loading.softwareOptions || isSubmitting}
-                  onValueChange={(val) => setSoftwareId(val ?? "")}
+                  onValueChange={handleSoftwareChange}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
                     <SelectValue

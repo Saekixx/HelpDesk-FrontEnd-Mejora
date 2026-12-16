@@ -15,9 +15,12 @@ import {
   type SoftwareAsignadoInfo,
 } from "@/components/equipos/ReemplazarSoftwareModal";
 import { LiberarSoftwareModal } from "@/components/equipos/LiberarSoftwareModal";
+import { LiberarPiezaModal } from "@/components/equipos/LiberarPiezaModal";
 import { useEquipoMutations } from "@/hooks/equipo/useEquipoMutations";
+import { useHardwareMutations } from "@/hooks/hardware/useHardwareMutations";
 import { releaseSoftwareAssignment } from "@/services/software/software.service";
 import { getMutationErrorMessage } from "@/lib/mutation-error";
+import type { TransitionHardwareDTO } from "@/types/hardware/hardware.request";
 import type {
   EquipoComponenteHardware,
   EquipoSoftwareAsignado,
@@ -81,6 +84,9 @@ export function EquipoHojaVidaManager({
     componente: ComponenteActualInfo;
   } | null>(null);
 
+  const [liberarPiezaTarget, setLiberarPiezaTarget] =
+    useState<ComponenteActualInfo | null>(null);
+
   const [agregarSoftwareTarget, setAgregarSoftwareTarget] = useState<{
     equipoId: string;
     sucursalId?: number | null;
@@ -110,6 +116,11 @@ export function EquipoHojaVidaManager({
     isSubmitting,
   } = useEquipoMutations();
 
+  const {
+    transicionHardware,
+    isSubmitting: isLiberatingPieza,
+  } = useHardwareMutations();
+
   const syncAfterMutation = () => {
     setRefreshKey((prev) => prev + 1);
     onUpdated?.();
@@ -118,6 +129,7 @@ export function EquipoHojaVidaManager({
   const closeHojaVida = () => {
     setMontarPiezaTarget(null);
     setReemplazarPiezaTarget(null);
+    setLiberarPiezaTarget(null);
     setAgregarSoftwareTarget(null);
     setReemplazarSoftwareTarget(null);
     setLiberarSoftwareTarget(null);
@@ -128,6 +140,7 @@ export function EquipoHojaVidaManager({
     sw: EquipoSoftwareAsignado,
   ): SoftwareAsignadoInfo => ({
     id_software_equipos: sw.id_software_equipos,
+    id_software: sw.id_software,
     nombre_software: sw.nombre_software,
     licencia_especifica: sw.licencia_asignada,
   });
@@ -234,6 +247,35 @@ export function EquipoHojaVidaManager({
           err,
           "No se pudo registrar y reemplazar el componente.",
         ),
+      );
+    }
+  };
+
+  const handleOpenLiberarPieza = (
+    _id: number,
+    comp: EquipoComponenteHardware,
+  ) => {
+    if (mode !== "full") return;
+    setLiberarPiezaTarget({
+      id_hardware: comp.id_hardware,
+      marca_modelo: comp.marca_modelo,
+      tipo_componente: comp.tipo_componente,
+      numero_serie: comp.numero_serie,
+    });
+  };
+
+  const handleConfirmLiberarPieza = async (
+    idHardware: number | string,
+    data: TransitionHardwareDTO,
+  ) => {
+    try {
+      await transicionHardware(idHardware, data);
+      toast.success("Componente liberado exitosamente.");
+      setLiberarPiezaTarget(null);
+      syncAfterMutation();
+    } catch (err: unknown) {
+      toast.error(
+        getMutationErrorMessage(err, "No se pudo liberar el componente."),
       );
     }
   };
@@ -383,6 +425,7 @@ export function EquipoHojaVidaManager({
         mode={mode}
         onOpenMontarPieza={handleOpenMontarPieza}
         onOpenReemplazarPieza={handleOpenReemplazarPieza}
+        onOpenLiberarPieza={handleOpenLiberarPieza}
         onOpenAgregarSoftware={handleOpenAgregarSoftware}
         onOpenCambiarLicencia={handleOpenCambiarLicencia}
         onOpenLiberarSoftware={handleOpenLiberarSoftware}
@@ -406,6 +449,14 @@ export function EquipoHojaVidaManager({
         isSubmitting={isSubmitting}
         onReemplazarStock={handleConfirmReemplazarStock}
         onRegistrarReemplazar={handleConfirmRegistrarReemplazar}
+      />
+
+      <LiberarPiezaModal
+        isOpen={Boolean(liberarPiezaTarget)}
+        onClose={() => setLiberarPiezaTarget(null)}
+        componente={liberarPiezaTarget}
+        isSubmitting={isLiberatingPieza}
+        onConfirm={handleConfirmLiberarPieza}
       />
 
       <AgregarSoftwareModal

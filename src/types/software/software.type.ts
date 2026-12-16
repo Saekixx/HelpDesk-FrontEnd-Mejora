@@ -82,11 +82,17 @@ export interface SoftwareBovedaResponse {
 }
 
 export interface SoftwareOptionItem {
-  id_software: number;
-  nombre_software: string;
+  id: number;
+  nombre: string;
+  id_sucursal?: number | null;
+  licencias_usadas?: number | null;
+  limite_equipos?: number | null;
+  cupos_disponibles?: number | null;
+  licencia_master_key?: string | null;
+  // Campos de compatibilidad con respuestas previas del endpoint
+  id_software?: number;
+  nombre_software?: string;
   tipo_licencia?: TipoLicenciaApi;
-  limite_equipos?: number;
-  licencias_usadas?: number;
 }
 
 export interface GetSoftwareOptionsParams {

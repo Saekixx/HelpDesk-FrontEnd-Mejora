@@ -51,6 +51,10 @@ interface EquipoHojaVidaModalProps {
     equipoId: number,
     componente: EquipoComponenteHardware,
   ) => void;
+  onOpenLiberarPieza?: (
+    equipoId: number,
+    componente: EquipoComponenteHardware,
+  ) => void;
   onOpenAgregarSoftware?: (equipoId: number) => void;
   onOpenCambiarLicencia?: (
     equipoId: number,
@@ -119,6 +123,7 @@ export function EquipoHojaVidaModal({
   mode = "full",
   onOpenMontarPieza,
   onOpenReemplazarPieza,
+  onOpenLiberarPieza,
   onOpenAgregarSoftware,
   onOpenCambiarLicencia,
   onOpenLiberarSoftware,
@@ -472,21 +477,40 @@ export function EquipoHojaVidaModal({
 
                                 {isFullMode && (
                                   <td className="py-3 px-4 text-right whitespace-nowrap">
-                                    <Button
-                                      type="button"
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() =>
-                                        onOpenReemplazarPieza?.(
-                                          equipo.id_equipo,
-                                          comp,
-                                        )
-                                      }
-                                      className="h-8 text-xs font-semibold text-[#b33900] bg-orange-50/70 border-orange-200/80 hover:bg-orange-100/80 rounded-lg cursor-pointer"
-                                    >
-                                      <ArrowLeftRight className="h-3.5 w-3.5 mr-1.5" />
-                                      Reemplazar
-                                    </Button>
+                                    <div className="inline-flex items-center justify-end gap-1.5">
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                          onOpenReemplazarPieza?.(
+                                            equipo.id_equipo,
+                                            comp,
+                                          )
+                                        }
+                                        className="h-8 text-xs font-semibold text-[#b33900] bg-orange-50/70 border-orange-200/80 hover:bg-orange-100/80 rounded-lg cursor-pointer"
+                                      >
+                                        <ArrowLeftRight className="h-3.5 w-3.5 mr-1.5" />
+                                        Reemplazar
+                                      </Button>
+
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                          onOpenLiberarPieza?.(
+                                            equipo.id_equipo,
+                                            comp,
+                                          )
+                                        }
+                                        className="h-8 text-xs font-semibold text-slate-600 bg-slate-50 border-slate-200 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-lg cursor-pointer"
+                                        title="Liberar componente del equipo"
+                                      >
+                                        <LogOut className="h-3.5 w-3.5 mr-1.5" />
+                                        Liberar
+                                      </Button>
+                                    </div>
                                   </td>
                                 )}
                               </tr>

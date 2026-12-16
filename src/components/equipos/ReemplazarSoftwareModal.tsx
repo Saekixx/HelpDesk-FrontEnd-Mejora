@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -34,6 +34,7 @@ import {
 
 export interface SoftwareAsignadoInfo {
   id_software_equipos: number | string;
+  id_software?: number | string | null;
   nombre_software?: string;
   licencia_especifica?: string | null;
 }
@@ -73,8 +74,75 @@ export function ReemplazarSoftwareModal({
   const [licenciaStock, setLicenciaStock] = useState<string>("");
   const [fechaStock, setFechaStock] = useState<string>("");
   const [motivoStock, setMotivoStock] = useState<string>("");
+  const lastSyncedSoftwareIdRef = useRef<string>("");
 
-  const { softwareOptions, getSoftwareOptions, loading } = useCatalogOptions();
+  const { softwareOptions, rawSoftwareOptions, getSoftwareOptions, loading } =
+    useCatalogOptions();
+
+  // ID del software saliente (asignación actual) para excluirlo del stock.
+  const outgoingSoftwareId =
+    softwareActual?.id_software != null
+      ? String(softwareActual.id_software)
+      : null;
+
+  const availableSoftwareOptions = useMemo(
+    () =>
+      outgoingSoftwareId
+        ? softwareOptions.filter(
+            (opt) => String(opt.value) !== outgoingSoftwareId,
+          )
+        : softwareOptions,
+    [softwareOptions, outgoingSoftwareId],
+  );
+
+  const findSelectedSoftwareOption = (id: string) =>
+    rawSoftwareOptions.find(
+      (opt) => String(opt.id ?? opt.id_software) === id,
+    );
+
+  const handleSoftwareChange = (value: string | null) => {
+    const nextId = value ?? "";
+    setSoftwareId(nextId);
+    lastSyncedSoftwareIdRef.current = nextId;
+    const selected = nextId ? findSelectedSoftwareOption(nextId) : undefined;
+    setLicenciaStock(selected?.licencia_master_key ?? "");
+  };
+
+  // Si al abrir o cargar las opciones ya existe un software seleccionado
+  // (por ejemplo, preselección por defecto), autocompleta su llave maestra.
+  useEffect(() => {
+    if (!softwareId) return;
+    if (lastSyncedSoftwareIdRef.current === softwareId) return;
+    const selected = findSelectedSoftwareOption(softwareId);
+    if (!selected) return;
+    lastSyncedSoftwareIdRef.current = softwareId;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLicenciaStock(selected.licencia_master_key ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [softwareId, rawSoftwareOptions]);
+
+  // Si la selección coincide con el software saliente o deja de existir en
+  // las opciones filtradas, limpiar selección y clave autocompletada.
+  useEffect(() => {
+    if (!isOpen || !softwareId) return;
+    const matchesOutgoing =
+      outgoingSoftwareId !== null && String(softwareId) === outgoingSoftwareId;
+    const stillAvailable = availableSoftwareOptions.some(
+      (opt) => String(opt.value) === String(softwareId),
+    );
+    if (matchesOutgoing || (!loading.softwareOptions && !stillAvailable)) {
+      lastSyncedSoftwareIdRef.current = "";
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSoftwareId("");
+      setLicenciaStock("");
+    }
+  }, [
+    isOpen,
+    softwareId,
+    outgoingSoftwareId,
+    availableSoftwareOptions,
+    loading.softwareOptions,
+  ]);
 
   const {
     register,
@@ -102,6 +170,7 @@ export function ReemplazarSoftwareModal({
     if (isOpen) {
       setModo("stock");
       setSoftwareId("");
+      lastSyncedSoftwareIdRef.current = "";
       setLicenciaStock("");
       setFechaStock("");
       setMotivoStock("");
@@ -130,6 +199,7 @@ export function ReemplazarSoftwareModal({
     e.preventDefault();
     if (!equipoId || !softwareActual || !softwareId || !licenciaStock.trim())
       return;
+    if (outgoingSoftwareId && String(softwareId) === outgoingSoftwareId) return;
     await onReemplazarStock(equipoId, softwareActual.id_software_equipos, {
       id_software: Number(softwareId),
       licencia_especifica: licenciaStock.trim(),
@@ -227,34 +297,55 @@ export function ReemplazarSoftwareModal({
                 </Label>
                 <Select
                   value={softwareId}
-                  disabled={loading.softwareOptions || isSubmitting}
-                  onValueChange={(value) => setSoftwareId(value ?? "")}
+                  disabled={
+                    loading.softwareOptions ||
+                    isSubmitting ||
+                    (!loading.softwareOptions &&
+                      availableSoftwareOptions.length === 0)
+                  }
+                  onValueChange={handleSoftwareChange}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
                     <SelectValue
                       placeholder={
                         loading.softwareOptions
                           ? "Cargando software..."
-                          : "Seleccionar software de stock"
+                          : availableSoftwareOptions.length === 0
+                            ? "Sin otro software disponible en stock"
+                            : "Seleccionar software de stock"
                       }
                     >
-                      {softwareOptions.find(
-                        (opt) => String(opt.value) === softwareId,
+                      {availableSoftwareOptions.find(
+                        (opt) => String(opt.value) === String(softwareId),
                       )?.label || undefined}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {softwareOptions.map((opt) => (
-                      <SelectItem
-                        key={opt.value}
-                        value={String(opt.value)}
-                        className="text-xs cursor-pointer"
-                      >
-                        {opt.label}
-                      </SelectItem>
-                    ))}
+                    {availableSoftwareOptions.length === 0 ? (
+                      <div className="px-2 py-3 text-center text-xs text-slate-400">
+                        No hay otro software disponible en stock para
+                        reemplazar.
+                      </div>
+                    ) : (
+                      availableSoftwareOptions.map((opt) => (
+                        <SelectItem
+                          key={opt.value}
+                          value={String(opt.value)}
+                          className="text-xs cursor-pointer"
+                        >
+                          {opt.label}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
+                {!loading.softwareOptions &&
+                  availableSoftwareOptions.length === 0 && (
+                    <p className="text-[11px] text-amber-600">
+                      No hay otro software disponible en stock en esta sucursal.
+                      Puedes registrarlo como nuevo en la otra pestaña.
+                    </p>
+                  )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

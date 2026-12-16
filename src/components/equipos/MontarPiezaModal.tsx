@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Cpu, PackageCheck, PlusCircle, Loader2 } from "lucide-react";
-import { useCatalogOptions } from "@/shared/hooks/useCatalogOptions";
+import { HardwareStockSelect } from "@/components/equipos/HardwareStockSelect";
 import {
   registrarInstalarComponenteSchema,
   RegistrarInstalarComponenteFormValues,
@@ -60,11 +60,10 @@ export function MontarPiezaModal({
   const [modo, setModo] = useState<"stock" | "nuevo">("stock");
 
   // Estado modo Stock
+  const [tipoStock, setTipoStock] = useState<string>("");
   const [hardwareId, setHardwareId] = useState<string>("");
   const [fechaStock, setFechaStock] = useState<string>("");
   const [obsStock, setObsStock] = useState<string>("");
-
-  const { hardwareOptions, getHardwareOptions, loading } = useCatalogOptions();
 
   const {
     register,
@@ -89,13 +88,13 @@ export function MontarPiezaModal({
   useEffect(() => {
     if (isOpen) {
       setModo("stock");
+      setTipoStock("");
       setHardwareId("");
       setFechaStock("");
       setObsStock("");
       reset();
-      getHardwareOptions({ estado: "DISPONIBLE" });
     }
-  }, [isOpen, getHardwareOptions, reset]);
+  }, [isOpen, reset]);
 
   const handleSubmitStock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,32 +186,28 @@ export function MontarPiezaModal({
             <form onSubmit={handleSubmitStock} className="space-y-4">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold text-slate-700">
-                  Componente Disponible en Stock{" "}
-                  <span className="text-rose-500">*</span>
+                  Tipo de Componente <span className="text-rose-500">*</span>
                 </Label>
                 <Select
-                  value={hardwareId}
-                  disabled={loading.hardwareOptions || isSubmitting}
-                  onValueChange={(val) => setHardwareId(val ?? "")}
+                  value={tipoStock}
+                  disabled={isSubmitting}
+                  onValueChange={(val) => {
+                    setTipoStock(val ?? "");
+                    setHardwareId("");
+                  }}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
-                    <SelectValue
-                      placeholder={
-                        loading.hardwareOptions
-                          ? "Cargando piezas disponibles..."
-                          : "Seleccionar componente disponible"
-                      }
-                    >
-                      {hardwareOptions.find(
-                        (opt) => String(opt.value) === hardwareId,
+                    <SelectValue placeholder="Seleccionar tipo de componente">
+                      {TIPOS_COMPONENTE_OPTIONS.find(
+                        (opt) => opt.value === tipoStock,
                       )?.label || undefined}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {hardwareOptions.map((opt) => (
+                    {TIPOS_COMPONENTE_OPTIONS.map((opt) => (
                       <SelectItem
                         key={opt.value}
-                        value={String(opt.value)}
+                        value={opt.value}
                         className="text-xs cursor-pointer"
                       >
                         {opt.label}
@@ -220,6 +215,21 @@ export function MontarPiezaModal({
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-slate-700">
+                  Componente Disponible en Stock{" "}
+                  <span className="text-rose-500">*</span>
+                </Label>
+                <HardwareStockSelect
+                  key={tipoStock}
+                  tipoComponente={tipoStock}
+                  value={hardwareId}
+                  onValueChange={setHardwareId}
+                  disabled={isSubmitting || !tipoStock}
+                  placeholder="Seleccionar componente disponible"
+                />
               </div>
 
               <div className="space-y-1.5">

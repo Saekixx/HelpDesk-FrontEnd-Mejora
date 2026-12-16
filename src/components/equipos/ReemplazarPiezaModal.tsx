@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RefreshCw, PackageCheck, PlusCircle, Loader2 } from "lucide-react";
-import { useCatalogOptions } from "@/shared/hooks/useCatalogOptions";
+import { HardwareStockSelect } from "@/components/equipos/HardwareStockSelect";
 import {
   registrarReemplazarComponenteSchema,
   RegistrarReemplazarComponenteFormValues,
@@ -57,6 +57,13 @@ interface ReemplazarPiezaModalProps {
   ) => Promise<void> | void;
 }
 
+const getTipoComponenteActual = (componente: ComponenteActualInfo | null) => {
+  const tipo = componente?.tipo_componente ?? "";
+  return TIPOS_COMPONENTE_OPTIONS.some((opt) => opt.value === tipo)
+    ? tipo
+    : "";
+};
+
 export function ReemplazarPiezaModal({
   isOpen,
   onClose,
@@ -68,11 +75,10 @@ export function ReemplazarPiezaModal({
 }: ReemplazarPiezaModalProps) {
   const [modo, setModo] = useState<"stock" | "nuevo">("stock");
 
+  const [tipoStock, setTipoStock] = useState<string>("");
   const [hardwareNuevoId, setHardwareNuevoId] = useState<string>("");
   const [fechaReemplazoStock, setFechaReemplazoStock] = useState<string>("");
   const [obsStock, setObsStock] = useState<string>("");
-
-  const { hardwareOptions, getHardwareOptions, loading } = useCatalogOptions();
 
   const {
     register,
@@ -98,6 +104,7 @@ export function ReemplazarPiezaModal({
   useEffect(() => {
     if (isOpen) {
       setModo("stock");
+      setTipoStock(getTipoComponenteActual(componenteActual));
       setHardwareNuevoId("");
       setFechaReemplazoStock("");
       setObsStock("");
@@ -112,9 +119,8 @@ export function ReemplazarPiezaModal({
         fecha_reemplazo: "",
         observaciones: "",
       });
-      getHardwareOptions({ estado: "DISPONIBLE" });
     }
-  }, [isOpen, componenteActual, getHardwareOptions, reset]);
+  }, [isOpen, componenteActual, reset]);
 
   const handleSubmitStock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,32 +211,28 @@ export function ReemplazarPiezaModal({
             <form onSubmit={handleSubmitStock} className="space-y-4">
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold text-slate-700">
-                  Pieza de Reemplazo Disponible{" "}
-                  <span className="text-rose-500">*</span>
+                  Tipo de Componente <span className="text-rose-500">*</span>
                 </Label>
                 <Select
-                  value={hardwareNuevoId}
-                  disabled={loading.hardwareOptions || isSubmitting}
-                  onValueChange={(val) => setHardwareNuevoId(val ?? "")}
+                  value={tipoStock}
+                  disabled={isSubmitting}
+                  onValueChange={(val) => {
+                    setTipoStock(val ?? "");
+                    setHardwareNuevoId("");
+                  }}
                 >
                   <SelectTrigger className="h-10 text-xs rounded-xl border-slate-200 cursor-pointer">
-                    <SelectValue
-                      placeholder={
-                        loading.hardwareOptions
-                          ? "Cargando piezas disponibles..."
-                          : "Seleccionar pieza de stock"
-                      }
-                    >
-                      {hardwareOptions.find(
-                        (opt) => String(opt.value) === hardwareNuevoId,
+                    <SelectValue placeholder="Seleccionar tipo de componente">
+                      {TIPOS_COMPONENTE_OPTIONS.find(
+                        (opt) => opt.value === tipoStock,
                       )?.label || undefined}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    {hardwareOptions.map((opt) => (
+                    {TIPOS_COMPONENTE_OPTIONS.map((opt) => (
                       <SelectItem
                         key={opt.value}
-                        value={String(opt.value)}
+                        value={opt.value}
                         className="text-xs cursor-pointer"
                       >
                         {opt.label}
@@ -238,6 +240,27 @@ export function ReemplazarPiezaModal({
                     ))}
                   </SelectContent>
                 </Select>
+                {!tipoStock && (
+                  <p className="text-[11px] text-slate-400">
+                    Selecciona el tipo de componente para listar las piezas
+                    disponibles.
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-bold text-slate-700">
+                  Pieza de Reemplazo Disponible{" "}
+                  <span className="text-rose-500">*</span>
+                </Label>
+                <HardwareStockSelect
+                  key={tipoStock}
+                  tipoComponente={tipoStock}
+                  value={hardwareNuevoId}
+                  onValueChange={setHardwareNuevoId}
+                  disabled={isSubmitting || !tipoStock}
+                  placeholder="Seleccionar pieza de stock"
+                />
               </div>
 
               <div className="space-y-1.5">
