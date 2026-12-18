@@ -1,9 +1,9 @@
 import { api } from "@/lib/axios";
-import { ApiResponse, NestedPaginatedResponse } from "@/types/api.types";
+import { ApiResponse } from "@/types/api.types";
 import { SucursalRequest } from "@/types/sucursal/sucursal.request.type";
 import {
   GetSucursalesParams,
-  SucursalListItem,
+  GetSucursalesResponse,
   SucursalDetail,
   SucursalesEstadisticas,
 } from "@/types/sucursal/sucursal.types";
@@ -14,10 +14,10 @@ import {
  */
 export const getSucursales = async (
   params?: GetSucursalesParams,
-): Promise<ApiResponse<NestedPaginatedResponse<SucursalListItem>>> => {
-  const response = await api.get<
-    ApiResponse<NestedPaginatedResponse<SucursalListItem>>
-  >("/sucursales", { params });
+): Promise<GetSucursalesResponse> => {
+  const response = await api.get<GetSucursalesResponse>("/sucursales", {
+    params,
+  });
   return response.data;
 };
 

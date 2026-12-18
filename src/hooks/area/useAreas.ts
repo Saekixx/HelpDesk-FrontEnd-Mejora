@@ -42,18 +42,26 @@ export const useAreas = (options?: UseAreasOptions) => {
       const response = await getAreas(queryParams);
 
       if (response && response.data) {
-        const items = response.data.data || [];
-        const paginationMeta = response.data.meta || {
-          total: 0,
-          page: 1,
-          totalPages: 1,
-        };
+        const listado = response.data;
+        const items = listado.data || [];
+        const paginationMeta = response.meta ?? listado.meta;
+
+        const total =
+          paginationMeta?.total ?? listado.total ?? items.length;
+        const page =
+          paginationMeta?.page ?? listado.page ?? queryParams.page ?? 1;
+        const pageLimit =
+          paginationMeta?.limit ?? listado.limit ?? queryParams.limit ?? 10;
+        const totalPages =
+          paginationMeta?.totalPages ??
+          listado.totalPages ??
+          (pageLimit > 0 ? Math.ceil(total / pageLimit) : 1);
 
         setAreas(items);
         setMeta({
-          total: paginationMeta.total,
-          page: paginationMeta.page,
-          lastPage: paginationMeta.totalPages,
+          total,
+          page,
+          lastPage: Math.max(1, totalPages),
         });
       }
     } catch (err: any) {

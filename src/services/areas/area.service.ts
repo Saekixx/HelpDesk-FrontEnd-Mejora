@@ -1,9 +1,9 @@
 import { api } from "@/lib/axios";
-import { ApiResponse, NestedPaginatedResponse } from "@/types/api.types";
+import { ApiResponse } from "@/types/api.types";
 import { AreaRequest } from "@/types/area/area.request.type";
 import {
   GetAreasParams,
-  AreaListItem,
+  GetAreasResponse,
   AreaDetail,
   AreaDetalle,
 } from "@/types/area/area.types";
@@ -14,10 +14,8 @@ import {
  */
 export const getAreas = async (
   params?: GetAreasParams,
-): Promise<ApiResponse<NestedPaginatedResponse<AreaListItem>>> => {
-  const response = await api.get<
-    ApiResponse<NestedPaginatedResponse<AreaListItem>>
-  >("/areas", { params });
+): Promise<GetAreasResponse> => {
+  const response = await api.get<GetAreasResponse>("/areas", { params });
   return response.data;
 };
 

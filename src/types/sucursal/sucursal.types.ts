@@ -1,3 +1,5 @@
+import type { ApiResponse } from "@/types/api.types";
+
 // Sub-entidad Cliente Empresa en Sucursal
 export interface SucursalClienteInfo {
   id_cliente: number;
@@ -45,6 +47,28 @@ export interface GetSucursalesParams {
   is_active?: boolean;
   page?: number;
   limit?: number;
+}
+
+// Metadatos de paginación devueltos por GET /sucursales
+export interface SucursalPaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages?: number;
+}
+
+export interface SucursalListadoData {
+  data: SucursalListItem[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  meta?: SucursalPaginationMeta;
+}
+
+export interface GetSucursalesResponse
+  extends ApiResponse<SucursalListadoData> {
+  meta?: SucursalPaginationMeta;
 }
 
 export interface SucursalAreaVinculada {

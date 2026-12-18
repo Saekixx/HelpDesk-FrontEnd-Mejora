@@ -1,3 +1,5 @@
+import type { ApiResponse } from "@/types/api.types";
+
 // Sub-entidades relacionadas en el área
 export interface AreaSucursalInfo {
   id_sucursal: number;
@@ -35,6 +37,27 @@ export interface GetAreasParams {
   is_active?: boolean;
   page?: number;
   limit?: number;
+}
+
+// Metadatos de paginación devueltos por GET /areas
+export interface AreaPaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages?: number;
+}
+
+export interface AreaListadoData {
+  data: AreaListItem[];
+  total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
+  meta?: AreaPaginationMeta;
+}
+
+export interface GetAreasResponse extends ApiResponse<AreaListadoData> {
+  meta?: AreaPaginationMeta;
 }
 
 // Interface para la respuesta de la API al obtener un area específica (GET /areas/{id})
