@@ -1,11 +1,14 @@
 import { cn } from "@/lib/utils";
-import { Calendar, User } from "lucide-react";
-import { CitaProgramada } from "../../types/dashboard/CitasProgramadas";
+import { Calendar, Inbox } from "lucide-react";
 import { Card } from "@/components/ui/card";
 
 interface CitasHoyCardProps {
   totalCitas: number;
-  citas: CitaProgramada[];
+  /**
+   * El backend todavía devuelve las citas sin un contrato tipado.
+   * Solo se usa el tamaño del arreglo; no se asumen campos internos.
+   */
+  citas: unknown[];
   onVerAgendaCompleta?: () => void;
   className?: string;
 }
@@ -16,17 +19,7 @@ export const CitasHoyCard = ({
   onVerAgendaCompleta,
   className,
 }: CitasHoyCardProps) => {
-  // Función auxiliar para los colores de los badges de estado
-  const getBadgeStyle = (estado: string) => {
-    switch (estado) {
-      case "EN RUTA":
-        return "bg-emerald-100 text-emerald-800 border-emerald-200";
-      case "AGENDADO":
-        return "bg-slate-200/80 text-slate-700 border-slate-300/60";
-      default:
-        return "bg-slate-100 text-slate-600";
-    }
-  };
+  const totalMostrado = totalCitas > 0 ? totalCitas : citas.length;
 
   return (
     <Card
@@ -53,61 +46,38 @@ export const CitasHoyCard = ({
           {/* Badge del total de citas */}
           <div className="bg-orange-50 border border-orange-100/60 px-3 py-1.5 rounded-xl text-right shrink-0">
             <span className="text-xs font-extrabold text-orange-700 block leading-none">
-              {totalCitas} Citas
+              {totalMostrado} Citas
             </span>
           </div>
         </div>
 
         {/* Listado de Citas */}
-        <div className="my-5 space-y-3.5">
-          {citas.map((cita) => (
-            <div
-              key={cita.id}
-              className="bg-slate-50/60 border border-slate-200/70 rounded-xl p-4 space-y-2 hover:bg-slate-50 transition-colors"
-            >
-              {/* Fila Hora y Estado */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-orange-600 flex items-center gap-1.5">
-                  🕒 {cita.hora}
-                </span>
-                <span
-                  className={cn(
-                    "px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border",
-                    getBadgeStyle(cita.estado),
-                  )}
-                >
-                  {cita.estado}
-                </span>
-              </div>
-
-              {/* Cliente y Sucursal */}
-              <div>
-                <p className="text-xs font-bold text-slate-900">
-                  {cita.cliente}{" "}
-                  <span className="text-slate-400 font-normal">
-                    ({cita.sucursal})
-                  </span>
-                </p>
-                <p className="text-xs text-slate-500 font-medium mt-0.5 line-clamp-1">
-                  {cita.descripcion}
-                </p>
-              </div>
-
-              {/* Pie de la tarjeta de cita (Técnico y sub-etiqueta) */}
-              <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px] text-slate-500">
-                <span className="flex items-center gap-1 font-medium">
-                  <User className="h-3.5 w-3.5 text-slate-400" />
-                  {cita.tecnico}
-                </span>
-              </div>
+        <div className="my-5">
+          {citas.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
+              <Inbox className="h-6 w-6 text-slate-400" />
+              <p className="text-xs font-semibold text-slate-600">
+                No hay citas programadas para hoy.
+              </p>
             </div>
-          ))}
+          ) : (
+            <div className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-4">
+              <p className="text-xs font-bold text-slate-800">
+                Hay {totalMostrado} citas programadas para hoy.
+              </p>
+              <p className="mt-1 text-[11px] text-slate-500">
+                El detalle individual de las citas aún no está disponible en la
+                respuesta del endpoint.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Botón inferior "Ver agenda completa" */}
       <div className="pt-2">
         <button
+          type="button"
           onClick={onVerAgendaCompleta}
           className="w-full py-2.5 px-4 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >

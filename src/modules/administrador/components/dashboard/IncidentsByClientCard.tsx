@@ -1,15 +1,12 @@
 import { cn } from "@/lib/utils";
-import { BarChart3 } from "lucide-react";
-import { IncidenteCliente } from "../../types/dashboard/IncidenteCliente";
+import { BarChart3, Inbox } from "lucide-react";
+import type { DashboardIncidenciaCliente } from "@/types/dashboard/dashboard-admin.types";
 import { Card } from "@/components/ui/card";
 
 interface IncidentsByClientCardProps {
   title?: string;
   description?: string;
-  totalTickets: number; // Viene de afuera
-  periodo: string; // Viene de afuera (ej: "Mayo 2024")
-  incidencias: IncidenteCliente[]; // Array de clientes
-  footerText?: string;
+  incidencias: DashboardIncidenciaCliente[];
   className?: string;
 }
 
@@ -23,11 +20,8 @@ const barColors = [
 
 export const IncidentsByClientCard = ({
   title = "Incidencias por Cliente",
-  description = "Top de clientes con mayor volumen de tickets reportados este mes",
-  totalTickets,
-  periodo,
+  description = "Clientes con mayor volumen de tickets reportados",
   incidencias,
-  footerText = "Representa el volumen total de solicitudes IT registradas",
   className,
 }: IncidentsByClientCardProps) => {
   return (
@@ -37,8 +31,8 @@ export const IncidentsByClientCard = ({
         className,
       )}
     >
-      {/* Cabecera */}
       <div>
+        {/* Cabecera */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex items-start gap-3">
             <div className="h-10 w-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
@@ -53,70 +47,60 @@ export const IncidentsByClientCard = ({
               </p>
             </div>
           </div>
-
-          {/* Badges con la data global */}
-          <div className="flex items-center gap-2 self-start">
-            <div className="bg-orange-50 border border-orange-100/60 px-3 py-1.5 rounded-xl text-right">
-              <span className="text-xs font-bold text-orange-700 block leading-none">
-                Total: {totalTickets} tickets
-              </span>
-            </div>
-            <div className="bg-slate-100 px-3 py-2 rounded-xl text-xs font-bold text-slate-600">
-              {periodo}
-            </div>
-          </div>
         </div>
 
         {/* Lista de Clientes */}
-        <div className="my-5 space-y-4">
-          {incidencias.map((item, index) => (
-            <div key={`${item.cliente}-${index}`} className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 truncate">
-                  <span className="h-5 w-5 rounded-md bg-orange-50/80 text-orange-700 font-bold flex items-center justify-center text-[11px] shrink-0">
-                    {index + 1}
-                  </span>
-                  <span className="font-bold text-slate-800 truncate">
-                    {item.cliente}
-                  </span>
-                  {item.sucursal && (
-                    <span className="text-slate-400 font-normal truncate hidden sm:inline">
-                      ({item.sucursal})
+        {incidencias.length === 0 ? (
+          <div className="my-5 flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center">
+            <Inbox className="h-6 w-6 text-slate-400" />
+            <p className="text-xs font-semibold text-slate-600">
+              No hay incidencias por cliente para el período consultado.
+            </p>
+          </div>
+        ) : (
+          <div className="my-5 space-y-4">
+            {incidencias.map((item, index) => (
+              <div key={item.id_cliente} className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex min-w-0 items-center gap-2 truncate">
+                    <span className="h-5 w-5 shrink-0 rounded-md bg-orange-50/80 text-orange-700 font-bold flex items-center justify-center text-[11px]">
+                      {index + 1}
                     </span>
-                  )}
+                    <span className="truncate font-bold text-slate-800">
+                      {item.nombre_cliente}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="font-extrabold text-slate-900">
+                      {item.total_tickets} tickets
+                    </span>
+                    <span className="rounded bg-orange-50 px-2 py-0.5 text-[11px] font-bold text-orange-700">
+                      {item.porcentaje}%
+                    </span>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-extrabold text-slate-900">
-                    {item.numero_tickets} tickets
-                  </span>
-                  <span className="bg-orange-50 text-orange-700 font-bold px-2 py-0.5 rounded text-[11px]">
-                    {item.porcentaje_tickets}%
-                  </span>
+                {/* Barra de progreso */}
+                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500",
+                      barColors[index % barColors.length],
+                    )}
+                    style={{
+                      width: `${Math.min(
+                        Math.max(item.porcentaje, 0),
+                        100,
+                      )}%`,
+                    }}
+                  />
                 </div>
               </div>
-
-              {/* Barra de progreso */}
-              <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-all duration-500",
-                    barColors[index % barColors.length],
-                  )}
-                  style={{ width: `${item.porcentaje_tickets}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
-
-      {/* Pie de página */}
-      {footerText && (
-        <div className="pt-4 border-t border-slate-100">
-          <p className="text-xs text-slate-500 font-medium">{footerText}</p>
-        </div>
-      )}
     </Card>
   );
 };
