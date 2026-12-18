@@ -47,9 +47,9 @@ export const TablePaginationBar = ({
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 text-xs text-slate-500 font-medium px-2">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 pt-3 text-xs text-slate-500 font-medium px-0 sm:px-2">
       {/* Texto de Conteo */}
-      <div>
+      <div className="text-center sm:text-left">
         Mostrando{" "}
         <span className="font-extrabold text-slate-900">
           {startItem} a {endItem}
@@ -61,7 +61,7 @@ export const TablePaginationBar = ({
         registros
       </div>
 
-      <div className="flex items-center gap-6">
+      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 w-full sm:w-auto">
         {/* Selector de Filas por página de Shadcn */}
         <div className="flex items-center gap-2">
           <span>Filas por página:</span>
@@ -69,7 +69,7 @@ export const TablePaginationBar = ({
             value={String(pageSize)}
             onValueChange={(val) => onPageSizeChange(Number(val))}
           >
-            <SelectTrigger className="w-[70px] bg-white border-slate-200 rounded-lg text-xs h-8 font-bold text-slate-800">
+            <SelectTrigger className="w-[74px] bg-white border-slate-200 rounded-lg text-xs h-11 sm:h-8 font-bold text-slate-800">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -90,13 +90,13 @@ export const TablePaginationBar = ({
         </div>
 
         {/* Navegación por páginas con Buttons de Shadcn */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-center gap-1 flex-wrap">
           <Button
             variant="ghost"
             size="icon"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="h-8 w-8 text-slate-400 hover:text-slate-700"
+            className="h-11 w-11 sm:h-8 sm:w-8 text-slate-400 hover:text-slate-700"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -109,7 +109,7 @@ export const TablePaginationBar = ({
                 size="icon"
                 onClick={() => onPageChange(p)}
                 className={cn(
-                  "h-8 w-8 text-xs font-bold rounded-lg cursor-pointer",
+                  "h-11 w-11 sm:h-8 sm:w-8 text-xs font-bold rounded-lg cursor-pointer",
                   p === page
                     ? "bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-sm"
                     : "text-slate-600 hover:bg-slate-100",
@@ -129,7 +129,7 @@ export const TablePaginationBar = ({
             size="icon"
             disabled={page >= lastPage}
             onClick={() => onPageChange(page + 1)}
-            className="h-8 w-8 text-slate-400 hover:text-slate-700"
+            className="h-11 w-11 sm:h-8 sm:w-8 text-slate-400 hover:text-slate-700"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>

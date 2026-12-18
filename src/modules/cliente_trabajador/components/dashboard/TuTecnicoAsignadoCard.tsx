@@ -80,19 +80,19 @@ export const TuTecnicoAsignadoCard = ({
   return (
     <Card
       className={cn(
-        "bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between",
+        "bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0",
         className,
       )}
     >
       <div>
         {/* Cabecera del componente */}
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-start gap-3">
+        <div className="flex items-start justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
               <Headset className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight break-words">
                 Tu técnico asignado
               </h2>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -155,7 +155,7 @@ export const TuTecnicoAsignadoCard = ({
                       {tecnico.rol_etiqueta}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500 font-medium break-words">
                     Ticket {tecnico.pin} · {tecnico.asunto_ticket}
                   </p>
                 </div>
@@ -169,7 +169,7 @@ export const TuTecnicoAsignadoCard = ({
                   disabled={!puedeNavegar}
                   title={puedeNavegar ? undefined : MOTIVO_SIN_DESTINO}
                   aria-label={`Abrir chat del ticket ${tecnico.pin}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff5722] text-white hover:bg-[#e64a19] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#ff5722]"
+                  className="inline-flex items-center justify-center gap-1.5 min-h-11 sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#ff5722] text-white hover:bg-[#e64a19] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#ff5722]"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                   Abrir chat
@@ -197,7 +197,7 @@ export const TuTecnicoAsignadoCard = ({
           onClick={() => onVerDetalle?.(tecnico.id_ticket)}
           disabled={!puedeNavegar}
           title={puedeNavegar ? undefined : MOTIVO_SIN_DESTINO}
-          className="w-full py-2.5 rounded-xl border border-slate-200/80 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+          className="w-full min-h-11 sm:min-h-0 py-2.5 rounded-xl border border-slate-200/80 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
         >
           Ver detalle del ticket activo →
         </button>

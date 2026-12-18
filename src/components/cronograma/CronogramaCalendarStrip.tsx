@@ -182,15 +182,15 @@ export const CronogramaCalendarStrip = ({
 
   return (
     <Card className="rounded-2xl border-slate-200/80 shadow-xs">
-      <CardContent className="p-4 space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2">
+      <CardContent className="p-3 sm:p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={handleToday}
-              className="h-9 px-3 text-xs font-bold text-slate-700 rounded-xl cursor-pointer"
+              className="min-h-11 sm:h-9 px-3 text-xs font-bold text-slate-700 rounded-xl cursor-pointer"
             >
               Hoy
             </Button>
@@ -201,24 +201,24 @@ export const CronogramaCalendarStrip = ({
                 variant="outline"
                 size="sm"
                 onClick={onClearDateFilter}
-                className="h-9 px-3 text-xs font-bold text-[#ff5722] bg-orange-50 border-orange-200 hover:bg-orange-100 rounded-xl cursor-pointer"
+                className="min-h-11 sm:h-9 px-3 text-xs font-bold text-[#ff5722] bg-orange-50 border-orange-200 hover:bg-orange-100 rounded-xl cursor-pointer"
               >
                 Todas las fechas
               </Button>
             )}
 
             {viewMode !== "Agenda" && (
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl max-w-full min-w-0">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   onClick={handlePrev}
-                  className="h-7 w-7 rounded-lg text-slate-600 hover:bg-white cursor-pointer"
+                  className="h-11 w-11 sm:h-7 sm:w-7 rounded-lg text-slate-600 hover:bg-white cursor-pointer shrink-0"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <span className="text-xs font-bold text-slate-800 px-2">
+                <span className="text-xs font-bold text-slate-800 px-1 sm:px-2 truncate min-w-0">
                   {headerLabel}
                 </span>
                 <Button
@@ -226,7 +226,7 @@ export const CronogramaCalendarStrip = ({
                   variant="ghost"
                   size="icon"
                   onClick={handleNext}
-                  className="h-7 w-7 rounded-lg text-slate-600 hover:bg-white cursor-pointer"
+                  className="h-11 w-11 sm:h-7 sm:w-7 rounded-lg text-slate-600 hover:bg-white cursor-pointer shrink-0"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
@@ -234,14 +234,14 @@ export const CronogramaCalendarStrip = ({
             )}
           </div>
 
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
             {(["Mes", "Semana", "Día", "Agenda"] as CalendarViewMode[]).map(
               (view) => (
                 <button
                   key={view}
                   type="button"
                   onClick={() => setViewMode(view)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-11 sm:min-h-0 px-2 sm:px-3 flex-1 sm:flex-none rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                     viewMode === view
                       ? "bg-[#ff5722] text-white shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -255,7 +255,7 @@ export const CronogramaCalendarStrip = ({
         </div>
 
         {viewMode === "Semana" && (
-          <div className="grid grid-cols-7 gap-2 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 pt-2 border-t border-slate-100">
             {weekDays.map((date) => {
               const selected = dateFilterActive && isSameDay(date, selectedDate);
               const today = isSameDay(date, todayClean);
@@ -268,17 +268,17 @@ export const CronogramaCalendarStrip = ({
                   key={date.toISOString()}
                   type="button"
                   onClick={() => onSelectDate(date)}
-                  className={`flex flex-col items-center justify-center py-2.5 rounded-2xl transition-all cursor-pointer border ${
+                  className={`flex flex-col items-center justify-center min-h-[60px] sm:min-h-0 py-2 sm:py-2.5 px-0.5 rounded-2xl transition-all cursor-pointer border ${
                     selected
                       ? "bg-orange-50 border-orange-200 text-[#ff5722] shadow-xs"
                       : "bg-white border-slate-100 hover:bg-slate-50 text-slate-600"
                   }`}
                 >
-                  <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+                  <span className="text-[9px] sm:text-[10px] font-bold tracking-wider uppercase text-slate-400">
                     {dayName}
                   </span>
                   <span
-                    className={`text-base font-extrabold mt-0.5 ${
+                    className={`text-sm sm:text-base font-extrabold mt-0.5 ${
                       selected ? "text-[#ff5722]" : "text-slate-800"
                     }`}
                   >
@@ -299,13 +299,13 @@ export const CronogramaCalendarStrip = ({
               {["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"].map((d) => (
                 <span
                   key={d}
-                  className="text-[10px] font-bold text-slate-400 py-1"
+                  className="text-[9px] sm:text-[10px] font-bold text-slate-400 py-1"
                 >
                   {d}
                 </span>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {monthDays.map((date) => {
                 const inCurrentMonth =
                   date.getMonth() === currentMonthDate.getMonth();
@@ -317,7 +317,7 @@ export const CronogramaCalendarStrip = ({
                     key={date.toISOString()}
                     type="button"
                     onClick={() => onSelectDate(date)}
-                    className={`h-9 rounded-xl text-xs font-bold transition-all cursor-pointer border relative ${
+                    className={`h-11 sm:h-9 rounded-xl text-xs font-bold transition-all cursor-pointer border relative ${
                       selected
                         ? "bg-orange-50 border-orange-200 text-[#ff5722]"
                         : inCurrentMonth
@@ -337,9 +337,9 @@ export const CronogramaCalendarStrip = ({
         )}
 
         {viewMode === "Día" && (
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-2 py-1 text-xs">
-            <span className="font-bold text-slate-700 flex items-center gap-2 capitalize">
-              <CalendarDays className="h-4 w-4 text-[#ff5722]" />
+          <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 px-1 sm:px-2 py-1 text-xs">
+            <span className="font-bold text-slate-700 flex items-center gap-2 capitalize break-words">
+              <CalendarDays className="h-4 w-4 text-[#ff5722] shrink-0" />
               {selectedDate.toLocaleDateString("es-ES", {
                 weekday: "long",
                 day: "numeric",
@@ -354,7 +354,7 @@ export const CronogramaCalendarStrip = ({
         )}
 
         {viewMode === "Agenda" && (
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-2 py-1 text-xs text-slate-500 font-medium">
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between px-1 sm:px-2 py-1 text-xs text-slate-500 font-medium">
             <span>
               Mostrando citas según los filtros activos sin restringir a un solo
               día.

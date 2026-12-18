@@ -154,8 +154,8 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-[500px] p-4 sm:p-6 rounded-2xl">
+        <DialogHeader className="pr-8">
           <DialogTitle className="flex items-center gap-2">
             <PlusCircle className="h-5 w-5 text-primary" />
             Crear Nuevo Ticket
@@ -167,7 +167,10 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-4 min-w-0"
+          >
             {/* Campo: Equipo Afectado (Muestra la etiqueta del equipo en lugar del ID numérico) */}
             <FormField
               control={form.control}
@@ -186,7 +189,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                       value={field.value ? String(field.value) : ""}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-11 sm:h-10 text-xs rounded-xl w-full">
                           <SelectValue placeholder="Selecciona un equipo">
                             {selectedEquipo
                               ? selectedEquipo.label
@@ -223,11 +226,11 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <FormLabel>Tipo de Incidencia</FormLabel>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                     {/* Card Hardware (es_software = false) */}
                     <div
                       onClick={() => !isCreating && field.onChange(false)}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                      className={`flex flex-col items-center justify-center p-3 min-h-[92px] rounded-xl border-2 cursor-pointer transition-all ${
                         field.value === false
                           ? "border-[#ff5722] bg-orange-50/50 text-slate-900 shadow-xs"
                           : "border-slate-200 hover:border-slate-300 bg-white text-slate-600"
@@ -245,7 +248,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                     {/* Card Software (es_software = true) */}
                     <div
                       onClick={() => !isCreating && field.onChange(true)}
-                      className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 cursor-pointer transition-all ${
+                      className={`flex flex-col items-center justify-center p-3 min-h-[92px] rounded-xl border-2 cursor-pointer transition-all ${
                         field.value === true
                           ? "border-[#ff5722] bg-orange-50/50 text-slate-900 shadow-xs"
                           : "border-slate-200 hover:border-slate-300 bg-white text-slate-600"
@@ -276,6 +279,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                     <Input
                       placeholder="Ej: Error al iniciar sesión en el sistema"
                       disabled={isCreating}
+                      className="h-11 sm:h-10 text-xs rounded-xl"
                       {...field}
                     />
                   </FormControl>
@@ -294,7 +298,7 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
                   <FormControl>
                     <Textarea
                       placeholder="Describe qué ocurrió detalladamente..."
-                      className="min-h-[100px] resize-none"
+                      className="min-h-[120px] resize-none text-xs rounded-xl"
                       disabled={isCreating}
                       {...field}
                     />
@@ -304,19 +308,20 @@ export const CreateTicketModal: React.FC<CreateTicketModalProps> = ({
               )}
             />
 
-            <div className="flex justify-end gap-2 pt-4">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={isCreating}
+                className="w-full sm:w-auto min-h-11 sm:h-9 justify-center rounded-xl text-xs"
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
                 disabled={isCreating}
-                className="bg-[#ff5722] hover:bg-[#f4511e] text-white"
+                className="w-full sm:w-auto min-h-11 sm:h-9 justify-center bg-[#ff5722] hover:bg-[#f4511e] text-white rounded-xl text-xs"
               >
                 {isCreating && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

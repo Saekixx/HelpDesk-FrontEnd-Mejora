@@ -38,8 +38,8 @@ const AvisoRow = ({ aviso, onSelectAviso }: AvisoRowProps) => {
         config.borde,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-bold text-slate-900 leading-snug">
+      <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+        <h3 className="text-sm font-bold text-slate-900 leading-snug break-words min-w-0">
           {aviso.titulo}
         </h3>
         <span
@@ -57,8 +57,8 @@ const AvisoRow = ({ aviso, onSelectAviso }: AvisoRowProps) => {
         PIN {aviso.pin} · {aviso.subtitulo_ticket}
       </p>
 
-      <div className="flex items-center justify-between gap-2 pt-2 text-xs">
-        <span className="text-slate-500 font-medium">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs">
+        <span className="text-slate-500 font-medium break-words">
           Soporte:{" "}
           <span className="font-semibold text-slate-700">
             {aviso.soporte_nombre}
@@ -68,7 +68,10 @@ const AvisoRow = ({ aviso, onSelectAviso }: AvisoRowProps) => {
           <button
             type="button"
             onClick={() => onSelectAviso(aviso.id_ticket)}
-            className={cn(claseAccion, "hover:underline cursor-pointer")}
+            className={cn(
+              claseAccion,
+              "min-h-11 sm:min-h-0 px-0 hover:underline cursor-pointer",
+            )}
           >
             {aviso.accion_texto}
           </button>
@@ -94,19 +97,19 @@ export const AvisosImportantesCard = ({
   return (
     <Card
       className={cn(
-        "bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between",
+        "bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0",
         className,
       )}
     >
       <div>
         {/* Cabecera del componente */}
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
               <Bell className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight break-words">
                 Avisos importantes
               </h2>
               <p className="text-xs text-slate-500 font-medium mt-0.5">

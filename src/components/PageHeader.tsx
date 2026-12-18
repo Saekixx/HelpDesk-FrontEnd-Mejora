@@ -24,17 +24,17 @@ export const PageHeader = ({
       )}
     >
       {/* Sección izquierda: Categoría, Título y Descripción */}
-      <div className="space-y-1">
+      <div className="space-y-1 min-w-0">
         {category && (
           <div className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#ff5722]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ff5722] shrink-0" />
             <span className="text-[11px] font-extrabold text-slate-400 tracking-wider uppercase">
               {category}
             </span>
           </div>
         )}
 
-        <div className="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight">
+        <div className="text-2xl lg:text-3xl font-extrabold text-slate-900 tracking-tight break-words">
           {title}
         </div>
 
@@ -47,7 +47,7 @@ export const PageHeader = ({
 
       {/* Sección derecha: Botones de Acción */}
       {actions && (
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2.5 shrink-0 flex-wrap w-full sm:w-auto">
           {actions}
         </div>
       )}

@@ -94,7 +94,7 @@ function DashboardPage() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 sm:p-6 space-y-4 sm:space-y-6 min-w-0">
       {/* 1. CABECERA DE LA PÁGINA */}
       <PageHeader
         category="Mi espacio de soporte"
@@ -109,13 +109,13 @@ function DashboardPage() {
             <Button
               variant="outline"
               onClick={irATickets}
-              className="font-semibold cursor-pointer"
+              className="w-full sm:w-auto min-h-11 sm:h-8 justify-center font-semibold cursor-pointer"
             >
               Ver todos mis tickets →
             </Button>
             <Button
               onClick={() => setIsCreateModalOpen(true)}
-              className="bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold rounded-xl shadow-sm cursor-pointer"
+              className="w-full sm:w-auto min-h-11 sm:h-8 justify-center bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold rounded-xl shadow-sm cursor-pointer"
             >
               <Plus className="mr-2 h-4 w-4" />
               Nuevo Ticket

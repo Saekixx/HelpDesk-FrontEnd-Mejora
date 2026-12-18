@@ -356,7 +356,7 @@ export function CronogramaManager({
   ]);
 
   return (
-    <div className="p-6 bg-slate-50/50 min-h-screen space-y-4">
+    <div className="p-3 sm:p-6 bg-slate-50/50 min-h-[calc(100dvh-4rem)] space-y-4 min-w-0">
       <PageHeader
         category={category}
         title="Cronograma de Citas & Visitas Técnicas"

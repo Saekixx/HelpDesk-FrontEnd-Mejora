@@ -32,7 +32,7 @@ export const SeccionError = ({
         variant="outline"
         size="sm"
         onClick={onReintentar}
-        className="font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
+        className="min-h-11 sm:min-h-0 font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
       >
         <RefreshCw className="h-3.5 w-3.5" />
         Reintentar

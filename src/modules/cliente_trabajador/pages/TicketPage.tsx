@@ -12,6 +12,7 @@ import {
 } from "@/types/ticket/ticket.type";
 import { useNavigate } from "react-router-dom";
 import { getTrabajadorTicketsColumns } from "../components/ticket/Columns";
+import { TrabajadorTicketCard } from "../components/ticket/TrabajadorTicketCard";
 import { useAuth } from "@/context/useAuth";
 import { CreateTicketModal } from "@/components/ticket/CreateTicketModal";
 
@@ -90,7 +91,7 @@ function TicketPage() {
   };
 
   return (
-    <div className="p-6 bg-slate-50/50 min-h-screen space-y-4">
+    <div className="p-3 sm:p-6 bg-slate-50/50 min-h-[calc(100dvh-4rem)] space-y-4 min-w-0">
       {/* CABECERA */}
       <PageHeader
         category="Portal de Trabajador > Mis Incidencias"
@@ -101,10 +102,10 @@ function TicketPage() {
         }
         description="Visualiza el estado de tus solicitudes de asistencia técnica, comunícate con el soporte asignado y reporta nuevas incidencias."
         actions={
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <Button
               onClick={handleOpenNewTicket}
-              className="bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold h-10 px-4 rounded-xl shadow-sm cursor-pointer text-xs"
+              className="w-full sm:w-auto min-h-11 sm:h-10 justify-center bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold px-4 rounded-xl shadow-sm cursor-pointer text-xs"
             >
               <Plus className="mr-2 h-4 w-4" />
               Nuevo Ticket
@@ -147,7 +148,7 @@ function TicketPage() {
       </div>
 
       {/* PESTAÑAS DE FILTRADO POR ESTADO */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200/80 pt-2">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200/80 pt-2 -mx-1 px-1">
         {[
           { label: "Todos", value: "Todos" },
           { label: "Pendiente", value: "Pendiente" },
@@ -161,7 +162,7 @@ function TicketPage() {
             <button
               key={tab.value}
               onClick={() => setActiveTab(tab.value)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 min-h-11 sm:min-h-0 sm:py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
                   ? "bg-[#ff5722] text-white shadow-xs"
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70"
@@ -182,6 +183,14 @@ function TicketPage() {
         })}
         keyExtractor={(item) => item.id_ticket}
         isLoading={isLoading}
+        emptyMessage="No se encontraron tickets registrados."
+        renderMobileItem={(item) => (
+          <TrabajadorTicketCard
+            item={item}
+            onOpenChat={handleOpenChat}
+            onViewDetail={handleViewDetail}
+          />
+        )}
       />
 
       {/* PAGINACIÓN */}

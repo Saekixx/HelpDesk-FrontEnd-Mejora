@@ -9,7 +9,7 @@ interface TrabajadorTicketsColumnsProps {
   onViewDetail: (item: TrabajadorTicketItem) => void;
 }
 
-const getEstadoBadgeStyle = (estado: string) => {
+export const getEstadoBadgeStyle = (estado: string) => {
   const est = estado.toUpperCase().trim();
   switch (est) {
     case "PENDIENTE":

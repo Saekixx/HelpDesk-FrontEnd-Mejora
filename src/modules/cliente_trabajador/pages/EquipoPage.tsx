@@ -10,6 +10,7 @@ import { EquipoHojaVidaModal } from "@/components/equipos/EquipoHojaVidaModal";
 import { getEquiposColumns } from "@/modules/administrador/components/equipos/EquiposColumns";
 import { mapEquipoToTableItem } from "@/shared/utils/equipo-table-mapper";
 import { useTrabajadorEquipos } from "@/hooks/equipo/useTrabajadorEquipos";
+import { EquipoTrabajadorCard } from "../components/equipos/EquipoTrabajadorCard";
 import { useAuth } from "@/context/useAuth";
 import type { EquipoTableItem } from "@/types/equipo/equipo.type";
 
@@ -78,13 +79,13 @@ export default function EquipoPage() {
     : "No se pudo identificar tu usuario de trabajador. Vuelve a iniciar sesión.";
 
   return (
-    <div className="p-6 bg-slate-50/50 min-h-screen space-y-4">
+    <div className="p-3 sm:p-6 bg-slate-50/50 min-h-[calc(100dvh-4rem)] space-y-4 min-w-0">
       <PageHeader
         category="PORTAL DEL TRABAJADOR > MIS EQUIPOS"
         title={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <span>Mis Equipos</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#ff5722] border border-orange-200/60">
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-orange-50 text-[#ff5722] border border-orange-200/60">
               <span className="w-1.5 h-1.5 rounded-full bg-[#ff5722]" />
               {meta.total} Equipos Asignados
             </span>
@@ -146,6 +147,9 @@ export default function EquipoPage() {
         keyExtractor={(item) => item.id_equipo}
         isLoading={isLoading}
         emptyMessage={emptyMessage}
+        renderMobileItem={(item) => (
+          <EquipoTrabajadorCard item={item} onViewDetail={handleViewDetail} />
+        )}
       />
 
       <TablePaginationBar

@@ -143,9 +143,9 @@ export const TableFiltersBar = ({
   };
 
   return (
-    <Card className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3 mb-4">
+    <Card className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3 mb-4">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <Input
             type="text"
@@ -153,19 +153,19 @@ export const TableFiltersBar = ({
             value={filterValues.search || ""}
             onChange={(e) => handleInputChange("search", e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleApply()}
-            className="pl-10 bg-slate-50/50 border-slate-200 focus-visible:ring-[#ff5722] rounded-xl text-xs h-10"
+            className="pl-10 bg-slate-50/50 border-slate-200 focus-visible:ring-[#ff5722] rounded-xl text-xs h-11 sm:h-10"
           />
         </div>
 
         {!multiRow && dropdowns.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             {dropdowns.map((dropdown) => (
               <Select
                 key={dropdown.key}
                 value={String(filterValues[dropdown.key] ?? "all")}
                 onValueChange={(val) => handleInputChange(dropdown.key, val)}
               >
-                <SelectTrigger className="w-auto min-w-[150px] bg-slate-50/50 border-slate-200 rounded-xl text-xs h-10 px-3">
+                <SelectTrigger className="w-full sm:w-auto sm:min-w-[150px] min-w-0 bg-slate-50/50 border-slate-200 rounded-xl text-xs h-11 sm:h-10 px-3">
                   <SelectValue>{renderSelectValue(dropdown)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -194,10 +194,10 @@ export const TableFiltersBar = ({
           </div>
         )}
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
           <Button
             onClick={handleApply}
-            className="bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold text-xs h-10 px-5 rounded-xl shadow-sm cursor-pointer"
+            className="flex-1 sm:flex-none justify-center bg-[#ff5722] hover:bg-[#f4511e] text-white font-bold text-xs h-11 sm:h-10 px-5 rounded-xl shadow-sm cursor-pointer"
           >
             <Filter className="mr-1.5 h-3.5 w-3.5" />
             Filtrar
@@ -208,7 +208,7 @@ export const TableFiltersBar = ({
             size="icon"
             onClick={handleReset}
             title="Limpiar Filtros"
-            className="h-10 w-10 border-slate-200 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
+            className="h-11 w-11 sm:h-10 sm:w-10 shrink-0 border-slate-200 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
           >
             <FilterX className="h-4 w-4" />
           </Button>
@@ -216,14 +216,14 @@ export const TableFiltersBar = ({
       </div>
 
       {multiRow && dropdowns.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-1">
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-1">
           {dropdowns.map((dropdown) => (
             <Select
               key={dropdown.key}
               value={String(filterValues[dropdown.key] ?? "all")}
               onValueChange={(val) => handleInputChange(dropdown.key, val)}
             >
-              <SelectTrigger className="w-full bg-slate-50/50 border-slate-200 rounded-xl text-xs h-10 px-3">
+              <SelectTrigger className="w-full min-w-0 bg-slate-50/50 border-slate-200 rounded-xl text-xs h-11 sm:h-10 px-3">
                 <SelectValue>{renderSelectValue(dropdown)}</SelectValue>
               </SelectTrigger>
               <SelectContent>

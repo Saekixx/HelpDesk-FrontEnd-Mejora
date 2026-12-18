@@ -144,7 +144,7 @@ const CitaGoogleMapView: React.FC<CitaGoogleMapViewProps> = ({
   }, [apiKey, lat, lng, titulo]);
 
   return (
-    <div className="relative w-full h-[220px] rounded-xl bg-slate-200 overflow-hidden border border-slate-200">
+    <div className="relative w-full h-[180px] sm:h-[220px] rounded-xl bg-slate-200 overflow-hidden border border-slate-200">
       {mapError ? (
         <div className="h-full w-full bg-amber-50/90 p-3 text-[11px] text-amber-800 flex flex-col items-center justify-center text-center gap-1">
           <span>{mapError}</span>
@@ -202,7 +202,7 @@ export const VisitaDetailModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[760px] p-6 rounded-3xl bg-white border border-slate-200/80 shadow-xl overflow-hidden">
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-[760px] p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 shadow-xl overflow-y-auto max-h-[90dvh]">
         {isLoading || !cita ? (
           <div className="py-16 flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin text-[#ff5722]" />
@@ -210,16 +210,16 @@ export const VisitaDetailModal = ({
           </div>
         ) : (
           <>
-            <DialogHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-100 space-y-0 text-left">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 border border-orange-100 text-[#ff5722]">
+            <DialogHeader className="flex flex-col min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between gap-3 pb-3 sm:pb-4 border-b border-slate-100 space-y-0 text-left pr-8">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-50 border border-orange-100 text-[#ff5722]">
                   <Wrench className="h-5 w-5" />
                 </div>
-                <div>
-                  <DialogTitle className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <div className="min-w-0">
+                  <DialogTitle className="text-sm sm:text-base font-extrabold text-slate-900 flex flex-wrap items-center gap-1 sm:gap-2 break-words">
                     <span>Detalle de Cita Técnica — #{cita.id_cita}</span>
                   </DialogTitle>
-                  <span className="text-xs text-slate-400 font-medium">
+                  <span className="text-[11px] sm:text-xs text-slate-400 font-medium">
                     Programada para{" "}
                     {new Date(cita.fecha_programada).toLocaleDateString(
                       "es-PE",
@@ -233,17 +233,17 @@ export const VisitaDetailModal = ({
 
               <Badge
                 variant="outline"
-                className="font-bold text-[11px] px-3 py-1 bg-purple-50 text-purple-700 border-purple-200 uppercase"
+                className="font-bold text-[10px] sm:text-[11px] px-3 py-1 bg-purple-50 text-purple-700 border-purple-200 uppercase self-start min-[480px]:self-auto shrink-0"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5 animate-pulse" />
                 {cita.estado}
               </Badge>
             </DialogHeader>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="space-y-3">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
-                  <div className="flex items-center justify-between">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 pt-2">
+              <div className="space-y-3 min-w-0">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 min-w-0">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Cliente & Sucursal
                     </span>
@@ -251,41 +251,43 @@ export const VisitaDetailModal = ({
                       RUC: {cita.cliente.numero_documento}
                     </span>
                   </div>
-                  <h4 className="text-sm font-extrabold text-slate-900">
+                  <h4 className="text-sm font-extrabold text-slate-900 break-words">
                     {cita.cliente.nombre_principal} —{" "}
                     {cita.sucursal.nombre_sucursal}
                   </h4>
                   <div className="flex items-start gap-2 text-xs text-slate-600 font-medium">
                     <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
-                    <span>{cita.sucursal.direccion}</span>
+                    <span className="break-words min-w-0">
+                      {cita.sucursal.direccion}
+                    </span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1 min-w-0">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Técnico Asignado
                     </span>
-                    <div className="flex items-center gap-2 pt-1">
+                    <div className="flex items-center gap-2 pt-1 min-w-0">
                       <div className="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                         {cita.tecnico.nombre[0]}
                         {cita.tecnico.apellido[0]}
                       </div>
-                      <span className="text-xs font-bold text-slate-800 truncate">
+                      <span className="text-xs font-bold text-slate-800 break-words min-w-0">
                         {cita.tecnico.nombre} {cita.tecnico.apellido}
                       </span>
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+                  <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1 min-w-0">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Área / Solicitante
                     </span>
-                    <span className="text-xs font-bold text-slate-800 block pt-1 truncate">
+                    <span className="text-xs font-bold text-slate-800 block pt-1 break-words">
                       {cita.area?.nombre_area || "General"}
                     </span>
                     {cita.trabajador && (
-                      <span className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
+                      <span className="text-[11px] text-slate-500 flex items-center gap-1 break-words">
                         <UserCheck className="h-3 w-3 shrink-0" />
                         {cita.trabajador.nombre} {cita.trabajador.apellido}
                       </span>
@@ -293,17 +295,17 @@ export const VisitaDetailModal = ({
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 min-w-0">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                     Observaciones & Equipo
                   </span>
-                  <p className="text-xs font-medium text-slate-700">
+                  <p className="text-xs font-medium text-slate-700 break-words">
                     {cita.observaciones || "Sin observaciones registradas."}
                   </p>
                   {cita.equipo && (
-                    <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs text-slate-600">
-                      <span className="flex items-center gap-1.5 font-semibold">
-                        <Laptop className="h-3.5 w-3.5 text-slate-400" />
+                    <div className="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                      <span className="flex items-center gap-1.5 font-semibold break-words min-w-0">
+                        <Laptop className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                         Equipo #{cita.equipo.id_equipo} ({cita.equipo.tipo})
                       </span>
                       {onOpenHojaVida && (
@@ -311,7 +313,7 @@ export const VisitaDetailModal = ({
                           type="button"
                           variant="link"
                           onClick={() => onOpenHojaVida(cita)}
-                          className="p-0 h-auto text-[#ff5722] hover:text-[#f4511e] font-bold text-[11px] gap-1 cursor-pointer shrink-0"
+                          className="p-0 h-auto min-h-11 sm:min-h-0 text-[#ff5722] hover:text-[#f4511e] font-bold text-[11px] gap-1 cursor-pointer shrink-0"
                         >
                           Ver Hoja de Vida
                           <ExternalLink className="h-3 w-3" />
@@ -322,9 +324,9 @@ export const VisitaDetailModal = ({
                 </div>
               </div>
 
-              <div className="space-y-3 flex flex-col">
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5 flex-1 flex flex-col">
-                  <div className="flex items-center justify-between">
+              <div className="space-y-3 flex flex-col min-w-0">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2.5 flex-1 flex flex-col min-w-0">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                       Geolocalización de la Sede
                     </span>
@@ -342,14 +344,14 @@ export const VisitaDetailModal = ({
                       titulo={cita.sucursal.nombre_sucursal}
                     />
                   ) : (
-                    <div className="relative w-full h-[220px] rounded-xl bg-slate-200 overflow-hidden border border-slate-200 flex items-center justify-center p-4 text-center">
+                    <div className="relative w-full h-[180px] sm:h-[220px] rounded-xl bg-slate-200 overflow-hidden border border-slate-200 flex items-center justify-center p-4 text-center">
                       <p className="text-xs font-semibold text-slate-500">
                         Esta sucursal no tiene coordenadas registradas.
                       </p>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/60 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200/60 text-xs">
                     <span className="text-slate-600 font-medium flex items-center gap-1.5">
                       <Clock className="h-4 w-4 text-blue-500" />
                       Inicio:{" "}
@@ -373,17 +375,17 @@ export const VisitaDetailModal = ({
             </div>
 
             {!readOnly && onAction && cita && !esEstadoFinal && (
-              <div className="pt-4 mt-4 border-t border-slate-100 space-y-2.5">
+              <div className="pt-3 sm:pt-4 mt-3 sm:mt-4 border-t border-slate-100 space-y-2.5">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
                   Acciones de la visita
                 </span>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap gap-2">
                   {puedeEnCamino && (
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => handleAction("en-camino")}
-                      className="h-9 px-3 text-xs font-bold text-purple-700 border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-xl cursor-pointer"
+                      className="w-full sm:w-auto min-h-11 sm:h-9 px-3 text-xs font-bold text-purple-700 border-purple-200 bg-purple-50 hover:bg-purple-100 rounded-xl cursor-pointer"
                     >
                       <Navigation className="mr-1.5 h-3.5 w-3.5" />
                       En camino
@@ -393,7 +395,7 @@ export const VisitaDetailModal = ({
                     type="button"
                     variant="outline"
                     onClick={() => handleAction("reprogramar")}
-                    className="h-9 px-3 text-xs font-bold text-amber-700 border-amber-200 bg-amber-50 hover:bg-amber-100 rounded-xl cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 sm:h-9 px-3 text-xs font-bold text-amber-700 border-amber-200 bg-amber-50 hover:bg-amber-100 rounded-xl cursor-pointer"
                   >
                     <CalendarClock className="mr-1.5 h-3.5 w-3.5" />
                     Reprogramar
@@ -402,7 +404,7 @@ export const VisitaDetailModal = ({
                     type="button"
                     variant="outline"
                     onClick={() => handleAction("completar")}
-                    className="h-9 px-3 text-xs font-bold text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-xl cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 sm:h-9 px-3 text-xs font-bold text-emerald-700 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 rounded-xl cursor-pointer"
                   >
                     <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
                     Completar
@@ -411,7 +413,7 @@ export const VisitaDetailModal = ({
                     type="button"
                     variant="outline"
                     onClick={() => handleAction("cancelar")}
-                    className="h-9 px-3 text-xs font-bold text-rose-700 border-rose-200 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer"
+                    className="w-full sm:w-auto min-h-11 sm:h-9 px-3 text-xs font-bold text-rose-700 border-rose-200 bg-rose-50 hover:bg-rose-100 rounded-xl cursor-pointer"
                   >
                     <XCircle className="mr-1.5 h-3.5 w-3.5" />
                     Cancelar
@@ -420,11 +422,11 @@ export const VisitaDetailModal = ({
               </div>
             )}
 
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div className="pt-3 sm:pt-4 mt-3 sm:mt-0 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2">
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="h-10 px-5 text-xs font-bold text-slate-700 border-slate-200 cursor-pointer"
+                className="w-full sm:w-auto min-h-11 sm:h-10 px-5 text-xs font-bold text-slate-700 border-slate-200 cursor-pointer"
               >
                 Cerrar
               </Button>
@@ -434,8 +436,9 @@ export const VisitaDetailModal = ({
                   href={googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="w-full sm:w-auto"
                 >
-                  <Button className="h-10 px-5 text-xs font-bold bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-sm cursor-pointer">
+                  <Button className="w-full sm:w-auto min-h-11 sm:h-10 px-5 text-xs font-bold bg-[#ff5722] hover:bg-[#f4511e] text-white shadow-sm cursor-pointer">
                     <ExternalLink className="mr-2 h-4 w-4" />
                     Abrir en Google Maps
                   </Button>

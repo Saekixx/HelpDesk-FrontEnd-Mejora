@@ -62,15 +62,15 @@ const TicketRecienteRow = ({
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         {/* Identificación del ticket */}
         <div className="min-w-0 space-y-1.5">
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs font-bold tracking-wider bg-slate-100 text-slate-700 border border-slate-200/80 px-2 py-0.5 rounded-md">
               {ticket.pin}
             </span>
-            <h3 className="text-sm font-bold text-slate-900 leading-snug">
+            <h3 className="text-sm font-bold text-slate-900 leading-snug break-words min-w-0">
               {ticket.asunto}
             </h3>
           </div>
-          <p className="text-xs text-slate-500 font-medium">
+          <p className="text-xs text-slate-500 font-medium break-words">
             {ticket.equipo_codigo}, {ticket.equipo_modelo}
             {" · "}
             {ticket.sucursal}
@@ -80,7 +80,7 @@ const TicketRecienteRow = ({
         </div>
 
         {/* Estado y técnico(s) */}
-        <div className="flex flex-col items-start lg:items-end gap-2 shrink-0">
+        <div className="flex flex-col items-start lg:items-end gap-2 shrink-0 min-w-0">
           <span
             className={cn(
               "px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border",
@@ -119,7 +119,7 @@ const TicketRecienteRow = ({
             </div>
             <span
               className={cn(
-                "text-xs font-bold",
+                "text-xs font-bold break-words min-w-0",
                 sinTecnico ? "text-slate-400" : "text-slate-800",
               )}
             >
@@ -187,19 +187,19 @@ export const MisTicketsRecientesCard = ({
   return (
     <Card
       className={cn(
-        "bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between",
+        "bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0",
         className,
       )}
     >
       <div>
         {/* Cabecera del componente */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
               <Ticket className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight break-words">
                 Mis Tickets Recientes
               </h2>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
@@ -215,7 +215,7 @@ export const MisTicketsRecientesCard = ({
             </div>
           ) : (
             totalTickets !== undefined && (
-              <div className="flex items-center gap-2 self-start shrink-0">
+              <div className="flex items-center gap-2 self-start flex-wrap">
                 <span className="bg-orange-50 border border-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-extrabold">
                   Total: {totalTickets}{" "}
                   {totalTickets === 1 ? "ticket" : "tickets"}

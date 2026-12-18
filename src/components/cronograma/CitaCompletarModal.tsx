@@ -73,8 +73,8 @@ export const CitaCompletarModal = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[520px] p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xl">
-        <DialogHeader className="space-y-1 text-left">
+      <DialogContent className="w-[calc(100%-1.5rem)] sm:max-w-[520px] p-4 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-xl">
+        <DialogHeader className="space-y-1 text-left pr-8">
           <div className="flex items-center gap-2.5">
             <div className="h-9 w-9 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="h-4 w-4" />
@@ -117,7 +117,7 @@ export const CitaCompletarModal = ({
               type="time"
               value={horaFin}
               onChange={(event) => setHoraFin(event.target.value)}
-              className="rounded-xl text-xs h-10"
+              className="rounded-xl text-xs h-11 sm:h-10"
             />
             <p className="text-[10px] text-slate-400 font-medium">
               Opcional. Si no se indica, el backend usar&aacute; la hora actual.
@@ -131,20 +131,20 @@ export const CitaCompletarModal = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-2 border-t border-slate-100">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-xl text-xs cursor-pointer"
+              className="w-full sm:w-auto min-h-11 sm:h-8 rounded-xl text-xs cursor-pointer"
             >
               Cancelar
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs px-4 cursor-pointer"
+              className="w-full sm:w-auto min-h-11 sm:h-8 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs px-4 cursor-pointer"
             >
               {isSubmitting && (
                 <Loader2 className="h-3 w-3 animate-spin mr-1.5" />

@@ -55,22 +55,22 @@ export const VolumenMisTicketsCard = ({
   return (
     <Card
       className={cn(
-        "bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between",
+        "bg-white p-4 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0 overflow-hidden",
         className,
       )}
     >
       <div>
         {/* Cabecera del componente */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
-          <div className="flex items-start gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="h-10 w-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
               <TrendingUp className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <h2 className="text-base font-extrabold text-slate-900 tracking-tight break-words">
                 {title}
               </h2>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
+              <p className="text-xs text-slate-500 font-medium mt-0.5 break-words">
                 {description}
               </p>
             </div>
@@ -121,8 +121,8 @@ export const VolumenMisTicketsCard = ({
             Aún no hay tickets registrados en este período.
           </p>
         ) : (
-          <div className="my-6 w-full">
-            <ChartContainer config={chartConfig} className="h-48 w-full">
+          <div className="my-6 w-full min-w-0">
+            <ChartContainer config={chartConfig} className="h-48 w-full min-w-0">
               <AreaChart
                 data={dias}
                 margin={{ top: 12, right: 25, left: 25, bottom: 0 }}

@@ -154,17 +154,17 @@ export function EquipoHojaVidaModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[96vw] sm:max-w-[1200px] max-w-none h-auto max-h-[92vh] p-0 gap-0 overflow-hidden bg-slate-50 border-slate-200 rounded-2xl flex flex-col">
+      <DialogContent className="w-[96vw] sm:max-w-[1200px] max-w-none h-auto max-h-[92dvh] sm:max-h-[92vh] p-0 gap-0 overflow-hidden bg-slate-50 border-slate-200 rounded-2xl flex flex-col">
         {/* 1. CABECERA SUPERIOR */}
-        <DialogHeader className="px-6 py-4 bg-white border-b border-slate-200/80 shrink-0">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pr-8">
-            <div className="flex items-start gap-3.5 min-w-0">
-              <div className="h-11 w-11 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center shrink-0">
+        <DialogHeader className="px-4 sm:px-6 py-3 sm:py-4 bg-white border-b border-slate-200/80 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pr-11 sm:pr-8">
+            <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+              <div className="h-10 w-10 sm:h-11 sm:w-11 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center shrink-0">
                 <Monitor className="h-5 w-5 text-[#ff5722]" />
               </div>
               <div className="space-y-1 text-left min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <DialogTitle className="text-lg font-bold text-slate-900 tracking-tight">
+                  <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 tracking-tight break-words">
                     Hoja de Vida:{" "}
                     {equipo?.nombre_equipo ||
                       (equipoId ? `Equipo #${equipoId}` : "Cargando...")}
@@ -195,12 +195,12 @@ export function EquipoHojaVidaModal({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs font-semibold text-slate-700 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none min-h-11 sm:h-8 justify-center text-xs font-semibold text-slate-700 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer whitespace-nowrap"
                 onClick={() => window.print()}
               >
                 <Printer className="h-3.5 w-3.5 mr-1.5 text-slate-500" />
@@ -210,7 +210,7 @@ export function EquipoHojaVidaModal({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs font-semibold text-slate-700 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none min-h-11 sm:h-8 justify-center text-xs font-semibold text-slate-700 border-slate-200 bg-white hover:bg-slate-50 cursor-pointer whitespace-nowrap"
                 onClick={() => window.print()}
               >
                 <FileDown className="h-3.5 w-3.5 mr-1.5 text-slate-500" />
@@ -221,7 +221,7 @@ export function EquipoHojaVidaModal({
         </DialogHeader>
 
         {/* 2. CUERPO DINÁMICO AL CONTENIDO */}
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-6 py-4 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-3 sm:py-4 space-y-4">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-14 text-slate-500 gap-2">
               <Loader2 className="h-7 w-7 animate-spin text-[#ff5722]" />
@@ -320,10 +320,10 @@ export function EquipoHojaVidaModal({
                 className="w-full space-y-4 block"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
-                  <TabsList className="!flex !flex-row !items-center !w-auto !h-auto bg-transparent p-0 gap-6 rounded-none">
+                  <TabsList className="!flex !flex-row !items-center !w-auto !h-auto bg-transparent p-0 gap-4 sm:gap-6 rounded-none max-w-full overflow-x-auto justify-start">
                     <TabsTrigger
                       value="hardware"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#ff5722] data-[state=active]:text-[#ff5722] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2.5 pt-1 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer flex items-center gap-2 whitespace-nowrap"
+                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#ff5722] data-[state=active]:text-[#ff5722] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2.5 pt-1 min-h-11 sm:min-h-0 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
                     >
                       <Cpu className="h-3.5 w-3.5" />
                       <span>Hardware & Componentes</span>
@@ -337,7 +337,7 @@ export function EquipoHojaVidaModal({
 
                     <TabsTrigger
                       value="software"
-                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#ff5722] data-[state=active]:text-[#ff5722] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2.5 pt-1 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer flex items-center gap-2 whitespace-nowrap"
+                      className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#ff5722] data-[state=active]:text-[#ff5722] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2.5 pt-1 min-h-11 sm:min-h-0 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
                     >
                       <AppWindow className="h-3.5 w-3.5" />
                       <span>Software & Licencias</span>
@@ -375,7 +375,7 @@ export function EquipoHojaVidaModal({
                       <Button
                         type="button"
                         onClick={() => onOpenMontarPieza?.(equipo.id_equipo)}
-                        className="bg-[#b33900] hover:bg-[#962f00] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-2xs cursor-pointer shrink-0 whitespace-nowrap"
+                        className="w-full sm:w-auto bg-[#b33900] hover:bg-[#962f00] text-white font-bold text-xs h-11 sm:h-9 px-4 rounded-xl shadow-2xs cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         <Plus className="h-4 w-4 mr-1.5" />
                         Montar / Agregar Pieza
@@ -488,7 +488,7 @@ export function EquipoHojaVidaModal({
                                             comp,
                                           )
                                         }
-                                        className="h-8 text-xs font-semibold text-[#b33900] bg-orange-50/70 border-orange-200/80 hover:bg-orange-100/80 rounded-lg cursor-pointer"
+                                        className="min-h-10 sm:h-8 text-xs font-semibold text-[#b33900] bg-orange-50/70 border-orange-200/80 hover:bg-orange-100/80 rounded-lg cursor-pointer"
                                       >
                                         <ArrowLeftRight className="h-3.5 w-3.5 mr-1.5" />
                                         Reemplazar
@@ -504,7 +504,7 @@ export function EquipoHojaVidaModal({
                                             comp,
                                           )
                                         }
-                                        className="h-8 text-xs font-semibold text-slate-600 bg-slate-50 border-slate-200 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-lg cursor-pointer"
+                                        className="min-h-10 sm:h-8 text-xs font-semibold text-slate-600 bg-slate-50 border-slate-200 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-lg cursor-pointer"
                                         title="Liberar componente del equipo"
                                       >
                                         <LogOut className="h-3.5 w-3.5 mr-1.5" />
@@ -642,7 +642,7 @@ export function EquipoHojaVidaModal({
                         onClick={() =>
                           onOpenAgregarSoftware?.(equipo.id_equipo)
                         }
-                        className="bg-[#b33900] hover:bg-[#962f00] text-white font-bold text-xs h-9 px-4 rounded-xl shadow-2xs cursor-pointer shrink-0 whitespace-nowrap"
+                        className="w-full sm:w-auto bg-[#b33900] hover:bg-[#962f00] text-white font-bold text-xs h-11 sm:h-9 px-4 rounded-xl shadow-2xs cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         <Plus className="h-4 w-4 mr-1.5" />
                         Agregar Software
@@ -753,7 +753,7 @@ export function EquipoHojaVidaModal({
                                                 sw.id_software_equipos,
                                               )
                                             }
-                                            className="h-7 w-7 text-slate-400 hover:text-slate-700 cursor-pointer"
+                                            className="h-10 w-10 sm:h-7 sm:w-7 text-slate-400 hover:text-slate-700 cursor-pointer"
                                             title={
                                               isPwdVisible
                                                 ? "Ocultar credencial"
@@ -799,7 +799,7 @@ export function EquipoHojaVidaModal({
                                               sw,
                                             )
                                           }
-                                          className="h-8 w-8 border-slate-200 text-slate-600 hover:text-[#b33900] hover:border-orange-200 hover:bg-orange-50/60 rounded-lg cursor-pointer"
+                                          className="h-10 w-10 sm:h-8 sm:w-8 border-slate-200 text-slate-600 hover:text-[#b33900] hover:border-orange-200 hover:bg-orange-50/60 rounded-lg cursor-pointer"
                                           title="Cambiar licencia"
                                         >
                                           <KeyRound className="h-3.5 w-3.5" />
@@ -815,7 +815,7 @@ export function EquipoHojaVidaModal({
                                               sw,
                                             )
                                           }
-                                          className="h-8 w-8 border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-lg cursor-pointer"
+                                          className="h-10 w-10 sm:h-8 sm:w-8 border-slate-200 text-slate-600 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/60 rounded-lg cursor-pointer"
                                           title="Liberar software del equipo"
                                         >
                                           <LogOut className="h-3.5 w-3.5" />
@@ -838,9 +838,9 @@ export function EquipoHojaVidaModal({
         </div>
 
         {/* 3. PIE DEL MODAL */}
-        <div className="px-6 py-3.5 bg-white border-t border-slate-200/80 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
-            <ShieldCheck className="h-3.5 w-3.5" />
+        <div className="px-4 sm:px-6 py-3 bg-white border-t border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center justify-center sm:justify-start gap-1.5 text-[11px] text-slate-400 text-center sm:text-left">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
             <span>Sistema de Auditoría de Inventario - HelpDesk IT</span>
           </div>
 
@@ -848,7 +848,7 @@ export function EquipoHojaVidaModal({
             type="button"
             variant="outline"
             onClick={onClose}
-            className="h-9 px-4 text-xs font-semibold text-slate-700 border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer"
+            className="w-full sm:w-auto min-h-11 sm:h-9 justify-center px-4 text-xs font-semibold text-slate-700 border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer"
           >
             Cerrar Expediente
           </Button>

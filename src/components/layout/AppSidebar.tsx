@@ -13,13 +13,24 @@ import {
 import { NAVIGATION_MENU } from "@/config/navigation";
 import { useAuth } from "@/context/useAuth";
 import { ROLE_BASE_PATH, getRoleProfilePath } from "@/types/roles";
+import { TrabajadorMobileSidebar } from "@/modules/cliente_trabajador/components/layout/TrabajadorMobileSidebar";
 
 export const AppSidebar = () => {
   const { user, logout } = useAuth();
-  const { state } = useSidebar();
+  const { state, setOpenMobile, isMobile } = useSidebar();
   const navigate = useNavigate();
-  
+
   const isExpanded = state === "expanded";
+
+  const closeMobileSidebar = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+
+  // En mobile, CLIENTE_TRABAJADOR usa un drawer propio con superficie opaca y
+  // backdrop independiente. Desktop y los demás roles conservan este Sidebar.
+  if (isMobile && user?.role === "CLIENTE_TRABAJADOR") {
+    return <TrabajadorMobileSidebar />;
+  }
 
   // Obtenemos el prefijo de ruta correspondiente al rol del usuario actual
   const userRolePrefix = user?.role ? ROLE_BASE_PATH[user.role] : "";
@@ -71,11 +82,15 @@ export const AppSidebar = () => {
 
             return (
               <SidebarMenuItem key={item.path}>
-                <NavLink to={fullPath} className="w-full">
+                <NavLink
+                  to={fullPath}
+                  className="w-full"
+                  onClick={closeMobileSidebar}
+                >
                   {({ isActive }) => (
                     <SidebarMenuButton
                       tooltip={item.title}
-                      className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-colors w-full ${
+                      className={`relative flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-lg text-xs font-medium transition-colors w-full ${
                         isActive
                           ? "bg-slate-800/90 text-white font-semibold"
                           : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/40"
@@ -103,9 +118,13 @@ export const AppSidebar = () => {
       <SidebarFooter className="p-3 border-t border-slate-800/50 space-y-1.5 shrink-0">
         <button
           type="button"
-          onClick={() => profilePath && navigate(profilePath)}
+          onClick={() => {
+            if (!profilePath) return;
+            closeMobileSidebar();
+            navigate(profilePath);
+          }}
           disabled={!profilePath}
-          className={`w-full flex items-center gap-3 p-2 rounded-xl text-left transition-colors group ${
+          className={`w-full flex items-center gap-3 p-2 min-h-11 rounded-xl text-left transition-colors group ${
             profilePath ? "hover:bg-slate-800/50 cursor-pointer" : "cursor-default"
           }`}
         >
@@ -125,8 +144,11 @@ export const AppSidebar = () => {
         </button>
 
         <button
-          onClick={logout}
-          className="w-full flex items-center gap-3 px-2.5 py-2 text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/40 rounded-lg transition-colors"
+          onClick={() => {
+            closeMobileSidebar();
+            logout();
+          }}
+          className="w-full flex items-center gap-3 px-2.5 py-2 min-h-11 text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/40 rounded-lg transition-colors"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           {isExpanded && <span>Cerrar sesión</span>}

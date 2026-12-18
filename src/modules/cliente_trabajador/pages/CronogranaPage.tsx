@@ -17,8 +17,8 @@ export default function CronogramaCitasPage() {
 
   if (!clienteTrabajadorId) {
     return (
-      <div className="p-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-2 shadow-xs">
+      <div className="p-3 sm:p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 text-center space-y-2 shadow-xs">
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
             <CalendarX className="h-5 w-5" />
           </div>

@@ -90,12 +90,12 @@ export const TicketSidebar = ({
     : null;
 
   return (
-    <div className="w-full lg:w-[380px] shrink-0 space-y-4 font-sans text-xs">
+    <div className="w-full lg:w-[380px] shrink-0 space-y-4 font-sans text-xs min-w-0">
       {/* BOTÓN VOLVER */}
       <Button
         variant="ghost"
         onClick={onBack}
-        className="h-8 px-2 text-slate-600 hover:text-slate-900 font-bold text-xs gap-1.5 cursor-pointer"
+        className="min-h-11 lg:h-8 px-2 text-slate-600 hover:text-slate-900 font-bold text-xs gap-1.5 cursor-pointer w-full sm:w-auto justify-start lg:justify-center"
       >
         <ArrowLeft className="h-4 w-4" />
         Volver a la Consola de Tickets
@@ -103,8 +103,8 @@ export const TicketSidebar = ({
 
       {/* BANNER DE REAPERTURA */}
       {isEstado("Reabierto") && reaperturaInfo && (
-        <div className="p-3.5 rounded-2xl bg-red-50/80 border border-red-200 text-red-900 space-y-2">
-          <div className="flex items-center justify-between">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-red-50/80 border border-red-200 text-red-900 space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 font-bold text-red-700 text-[11px] uppercase tracking-wider">
               <AlertTriangle className="h-4 w-4 text-red-600" />
               Incidencia Reabierta
@@ -124,8 +124,8 @@ export const TicketSidebar = ({
       )}
 
       {/* BLOQUE SOLICITANTE / TRABAJADOR */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3">
-        <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3 min-w-0">
+        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
           <span className="flex items-center gap-1.5">
             <User className="h-3.5 w-3.5 text-slate-400" /> Solicitante /
             Trabajador
@@ -143,8 +143,8 @@ export const TicketSidebar = ({
             {trabajador.nombre[0]}
             {trabajador.apellido[0]}
           </div>
-          <div className="space-y-0.5">
-            <p className="font-extrabold text-slate-900 text-sm">
+          <div className="space-y-0.5 min-w-0">
+            <p className="font-extrabold text-slate-900 text-sm break-words">
               {nombreSolicitante}
             </p>
             <div className="flex items-center gap-1 text-slate-500 text-[11px] font-medium">
@@ -158,8 +158,8 @@ export const TicketSidebar = ({
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-100 space-y-1.5 text-slate-600 font-medium">
-          <div className="flex items-center gap-2">
+        <div className="pt-2 border-t border-slate-100 space-y-1.5 text-slate-600 font-medium min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
             <span className="truncate">{trabajador.correo}</span>
           </div>
@@ -171,8 +171,8 @@ export const TicketSidebar = ({
       </div>
 
       {/* BLOQUE TÉCNICO DE SOPORTE */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3">
-        <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3 min-w-0">
+        <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
           <span className="flex items-center gap-1.5">
             <Wrench className="h-3.5 w-3.5 text-slate-400" /> Técnico Asignado
           </span>
@@ -203,8 +203,8 @@ export const TicketSidebar = ({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100 space-y-1 text-slate-500">
-              <div className="flex items-center gap-2">
+            <div className="pt-2 border-t border-slate-100 space-y-1 text-slate-500 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
                 <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                 <span className="truncate">{soporte.correo}</span>
               </div>
@@ -226,8 +226,8 @@ export const TicketSidebar = ({
 
       {/* BLOQUE DINÁMICO DE CONTEXTO DE ESTADO */}
       {isEstadoInSitu && visitaInfo && (
-        <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
-          <div className="flex items-center justify-between text-purple-900 font-extrabold">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2 min-w-0">
+          <div className="flex items-center justify-between gap-2 flex-wrap text-purple-900 font-extrabold">
             <span className="flex items-center gap-1.5 text-xs">
               <Calendar className="h-4 w-4 text-purple-600" /> VISITA IN-SITU
               AGENDADA
@@ -307,8 +307,8 @@ export const TicketSidebar = ({
 
       {/* BLOQUE EQUIPO AFECTADO */}
       {equipo ? (
-        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3">
-          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3 min-w-0">
+          <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
             <span className="flex items-center gap-1.5">
               <Laptop className="h-3.5 w-3.5 text-slate-400" /> Equipo Afectado
             </span>
@@ -339,7 +339,7 @@ export const TicketSidebar = ({
             variant="link"
             onClick={onOpenHojaVida}
             disabled={!onOpenHojaVida}
-            className="p-0 h-auto text-[#ff5722] hover:text-[#f4511e] font-bold text-xs gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            className="p-0 h-auto min-h-11 sm:min-h-0 text-[#ff5722] hover:text-[#f4511e] font-bold text-xs gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed justify-start"
           >
             Ver Hoja de Vida del Equipo <ExternalLink className="h-3 w-3" />
           </Button>
@@ -351,8 +351,8 @@ export const TicketSidebar = ({
       )}
 
       {/* BLOQUE DETALLE DE LA INCIDENCIA */}
-      <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-2.5">
-        <div className="flex items-center justify-between">
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-2.5 min-w-0">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <span className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
             Detalle de la Incidencia
           </span>
@@ -362,17 +362,17 @@ export const TicketSidebar = ({
             {ticket.es_software ? "SOFTWARE" : "HARDWARE"}
           </Badge>
         </div>
-        <p className="font-extrabold text-slate-900 text-sm leading-snug">
+        <p className="font-extrabold text-slate-900 text-sm leading-snug break-words">
           {ticket.asunto}
         </p>
-        <p className="text-slate-600 font-medium text-xs leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+        <p className="text-slate-600 font-medium text-xs leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100 break-words">
           {ticket.detalle}
         </p>
 
         <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-500 font-medium space-y-1">
-          <div className="flex justify-between">
-            <span>Registrado:</span>
-            <span className="font-bold text-slate-800">
+          <div className="flex justify-between gap-2">
+            <span className="shrink-0">Registrado:</span>
+            <span className="font-bold text-slate-800 text-right">
               {new Date(ticket.createdAt).toLocaleString()}
             </span>
           </div>

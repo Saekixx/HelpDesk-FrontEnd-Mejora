@@ -101,9 +101,9 @@ export const VisitasTimeline = ({
   return (
     <div className="space-y-4">
       <Card className="rounded-2xl border-slate-200/80 shadow-xs">
-        <CardContent className="p-4 flex items-center justify-between gap-3 flex-wrap">
-          <div className="space-y-0.5">
-            <h2 className="text-sm font-extrabold text-slate-900 capitalize">
+        <CardContent className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <h2 className="text-sm font-extrabold text-slate-900 capitalize break-words">
               {dateFilterActive
                 ? `Citas del día • ${activeDate ?? formattedDateString}`
                 : "Todas las citas programadas"}
@@ -128,7 +128,7 @@ export const VisitasTimeline = ({
                 variant="outline"
                 size="sm"
                 onClick={onClearDateFilter}
-                className="h-8 px-3 text-xs font-bold text-slate-700 bg-white border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer"
+                className="min-h-11 sm:h-8 px-3 text-xs font-bold text-slate-700 bg-white border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer"
               >
                 <CalendarX2 className="mr-1.5 h-3.5 w-3.5" />
                 Ver todas
@@ -154,7 +154,7 @@ export const VisitasTimeline = ({
           </CardContent>
         </Card>
       ) : (
-        <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
+        <div className="relative pl-4 sm:pl-6 space-y-4 before:absolute before:left-1.5 sm:before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
           {citas.map((cita) => {
             const nombreTecnico = `${cita.tecnico.nombre} ${cita.tecnico.apellido}`;
             const horario = formatTimeRange(cita.hora_inicio, cita.hora_fin);
@@ -164,18 +164,18 @@ export const VisitasTimeline = ({
                 key={cita.id_cita}
                 className="relative rounded-2xl border-slate-200/80 shadow-xs"
               >
-                <CardContent className="p-5 space-y-3">
+                <CardContent className="p-4 sm:p-5 space-y-3">
                   <span
-                    className={`absolute -left-6 top-6 w-3.5 h-3.5 rounded-full border-2 border-white ring-2 ring-slate-200 ${getDotColor(cita.estado)}`}
+                    className={`absolute -left-4 sm:-left-6 top-6 w-3.5 h-3.5 rounded-full border-2 border-white ring-2 ring-slate-200 ${getDotColor(cita.estado)}`}
                   />
 
-                  <div className="flex items-start justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-3">
-                      <span className="text-[11px] font-mono font-bold text-slate-400 whitespace-pre-line leading-tight bg-slate-50 p-2 rounded-xl border border-slate-100">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                    <div className="flex items-start gap-2 sm:gap-3 min-w-0">
+                      <span className="text-[11px] font-mono font-bold text-slate-400 whitespace-pre-line leading-tight bg-slate-50 p-2 rounded-xl border border-slate-100 shrink-0">
                         {horario}
                       </span>
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase">
                             SOPORTE IN-SITU
                           </span>
@@ -183,7 +183,7 @@ export const VisitasTimeline = ({
                             CITA #{cita.id_cita}
                           </span>
                         </div>
-                        <h3 className="text-sm font-extrabold text-slate-900 mt-0.5">
+                        <h3 className="text-sm font-extrabold text-slate-900 mt-0.5 break-words">
                           {cita.sucursal.nombre_sucursal} —{" "}
                           {cita.cliente.nombre_principal}
                         </h3>
@@ -192,7 +192,7 @@ export const VisitasTimeline = ({
 
                     <Badge
                       variant="outline"
-                      className={`font-bold text-[10px] uppercase px-2.5 py-0.5 ${getEstadoBadge(cita.estado)}`}
+                      className={`font-bold text-[10px] uppercase px-2.5 py-0.5 self-start shrink-0 ${getEstadoBadge(cita.estado)}`}
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full mr-1.5 ${getDotColor(cita.estado)}`}
@@ -205,7 +205,7 @@ export const VisitasTimeline = ({
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 text-slate-600 font-medium">
                         <Building2 className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span className="truncate">
+                        <span className="break-words min-w-0">
                           Cliente:{" "}
                           <strong className="text-slate-800">
                             {cita.cliente.nombre_principal}
@@ -214,7 +214,7 @@ export const VisitasTimeline = ({
                       </div>
                       <div className="flex items-center gap-2 text-slate-600 font-medium">
                         <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span className="truncate">
+                        <span className="break-words min-w-0">
                           {cita.sucursal.direccion}
                         </span>
                       </div>
@@ -223,7 +223,7 @@ export const VisitasTimeline = ({
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-2 text-slate-600 font-medium">
                         <User className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span>
+                        <span className="min-w-0 break-words">
                           Técnico:{" "}
                           <strong className="text-slate-800">
                             {nombreTecnico}
@@ -232,7 +232,7 @@ export const VisitasTimeline = ({
                       </div>
                       <div className="flex items-center gap-2 text-slate-600 font-medium">
                         <Wrench className="h-4 w-4 text-slate-400 shrink-0" />
-                        <span className="truncate text-slate-700 font-bold">
+                        <span className="break-words min-w-0 text-slate-700 font-bold">
                           {cita.observaciones ||
                             "Sin observaciones registradas"}
                         </span>
@@ -240,16 +240,16 @@ export const VisitasTimeline = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-slate-400" />
+                  <div className="flex flex-col min-[420px]:flex-row min-[420px]:items-center min-[420px]:justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                    <span className="text-slate-500 font-medium flex items-center gap-1.5 break-words">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-slate-400 shrink-0" />
                       RUC: {cita.cliente.numero_documento}
                     </span>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => onViewDetail(cita.id_cita)}
-                      className="h-8 px-3 text-xs font-bold text-slate-700 bg-white border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer"
+                      className="w-full min-[420px]:w-auto min-h-11 sm:h-8 px-3 text-xs font-bold text-slate-700 bg-white border-slate-200 hover:bg-slate-50 rounded-xl cursor-pointer shrink-0"
                     >
                       Ver Detalle
                     </Button>
