@@ -83,6 +83,11 @@ export interface TicketDetailBackend {
 // --- ESTRUCTURA DE MENSAJES PARA EL CHAT ---
 export interface TicketChatMessage {
   id: string;
+  /**
+   * ID del usuario que envió el mensaje (usuarios.id_usuario / senderId).
+   * Se conserva para alinear los mensajes según el usuario autenticado.
+   */
+  idRemitente?: string | number | null;
   emisor: "SOLICITANTE" | "TECNICO" | "SISTEMA";
   autorNombre: string;
   timestamp: string;

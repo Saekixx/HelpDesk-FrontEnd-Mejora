@@ -13,6 +13,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/useAuth";
 import {
   TicketDetailBackend,
   TicketChatMessage,
@@ -26,6 +28,11 @@ interface TicketChatContainerProps {
   isDisabled?: boolean;
 }
 
+const normalizeUserId = (value: string | number | null | undefined) => {
+  if (value === undefined || value === null) return "";
+  return String(value).trim();
+};
+
 export const TicketChatContainer = ({
   ticket,
   mensajes,
@@ -33,10 +40,25 @@ export const TicketChatContainer = ({
   onAssignQuickSupport,
   isDisabled = false,
 }: TicketChatContainerProps) => {
+  const { user } = useAuth();
   const [textInput, setTextInput] = React.useState("");
 
   const isClosed = ticket.estado.toLowerCase() === "cerrado";
   const isPending = ticket.estado.toLowerCase() === "pendiente";
+
+  const currentUserId = normalizeUserId(user?.id);
+  const isClientRole =
+    user?.role === "CLIENTE_TRABAJADOR" ||
+    user?.role === "CLIENTE_EMPRESA" ||
+    user?.role === "CLIENTE_SUCURSAL";
+  const isSupportRole =
+    user?.role === "SOPORTE_REMOTO" || user?.role === "SOPORTE_INSITU";
+
+  const messagePlaceholder = isClientRole
+    ? "Escribe tu respuesta para el soporte... (Enter para enviar)"
+    : isSupportRole
+      ? "Escribe tu respuesta para el trabajador... (Enter para enviar)"
+      : "Escribe tu mensaje... (Enter para enviar)";
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,73 +170,105 @@ export const TicketChatContainer = ({
               );
             }
 
-            const isTecnico = msg.emisor === "TECNICO";
+            const isOwnMessage =
+              currentUserId !== "" &&
+              normalizeUserId(msg.idRemitente) === currentUserId;
 
             return (
               <div
                 key={msg.id}
-                className={`flex gap-2 sm:gap-3 max-w-[90%] sm:max-w-[80%] min-w-0 ${isTecnico ? "ml-auto flex-row-reverse" : "mr-auto"}`}
+                className={cn(
+                  "flex w-full",
+                  isOwnMessage ? "justify-end" : "justify-start",
+                )}
               >
                 <div
-                  className={`h-7 w-7 sm:h-8 sm:w-8 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 ${
-                    isTecnico
-                      ? "bg-blue-100 text-blue-700 border border-blue-200"
-                      : "bg-orange-100 text-[#ff5722] border border-orange-200"
-                  }`}
+                  className={cn(
+                    "flex min-w-0 max-w-[85%] gap-2 sm:max-w-[75%] sm:gap-3",
+                    isOwnMessage ? "flex-row-reverse" : "flex-row",
+                  )}
                 >
-                  {msg.autorNombre
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .slice(0, 2)}
-                </div>
-
-                <div className="space-y-1 min-w-0">
                   <div
-                    className={`flex items-center gap-2 flex-wrap ${isTecnico ? "justify-end" : ""}`}
+                    className={cn(
+                      "h-7 w-7 sm:h-8 sm:w-8 rounded-xl border flex items-center justify-center font-bold text-xs shrink-0",
+                      isOwnMessage
+                        ? "bg-blue-600 text-white border-blue-500"
+                        : "bg-orange-100 text-[#ff5722] border-orange-200",
+                    )}
                   >
-                    <span className="font-extrabold text-slate-900 text-[11px] break-words">
-                      {msg.autorNombre}
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-semibold">
-                      {msg.timestamp}
-                    </span>
+                    {msg.autorNombre
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .slice(0, 2)}
                   </div>
 
-                  <div
-                    className={`p-3 sm:p-3.5 rounded-2xl text-xs font-medium leading-relaxed space-y-2 break-words min-w-0 ${
-                      isTecnico
-                        ? "bg-blue-600 text-white rounded-tr-none shadow-xs"
-                        : "bg-white text-slate-800 border border-slate-200/80 rounded-tl-none shadow-2xs"
-                    }`}
-                  >
-                    {msg.texto && <p className="break-words">{msg.texto}</p>}
+                  <div className="min-w-0 space-y-1">
+                    <div
+                      className={cn(
+                        "flex items-center gap-2 flex-wrap",
+                        isOwnMessage
+                          ? "justify-end text-right"
+                          : "justify-start text-left",
+                      )}
+                    >
+                      <span className="font-extrabold text-slate-900 text-[11px] break-words">
+                        {msg.autorNombre}
+                      </span>
+                      <span className="text-[10px] text-slate-400 font-semibold">
+                        {msg.timestamp}
+                      </span>
+                    </div>
 
-                    {msg.adjunto && (
-                      <div
-                        className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 sm:gap-3 min-w-0 ${
-                          isTecnico
-                            ? "bg-blue-700/50 border-blue-500/50 text-white"
-                            : "bg-slate-900 text-white border-slate-800"
-                        }`}
-                      >
-                        <div className="space-y-0.5 truncate min-w-0">
-                          <p className="font-bold text-[11px] truncate">
-                            {msg.adjunto.nombre}
-                          </p>
-                          <p className="text-[10px] text-slate-300 font-medium">
-                            {msg.adjunto.peso}
-                          </p>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 px-2 text-white hover:bg-white/20 text-[10px] font-bold gap-1 shrink-0"
+                    <div
+                      className={cn(
+                        "rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs font-medium leading-relaxed space-y-2 break-words min-w-0",
+                        isOwnMessage
+                          ? "bg-blue-600 text-white rounded-tr-sm shadow-xs"
+                          : "bg-white text-slate-800 border border-slate-200/80 rounded-tl-sm shadow-2xs",
+                      )}
+                    >
+                      {msg.texto && <p className="break-words">{msg.texto}</p>}
+
+                      {msg.adjunto && (
+                        <div
+                          className={cn(
+                            "p-2.5 rounded-xl border flex items-center justify-between gap-2 sm:gap-3 min-w-0",
+                            isOwnMessage
+                              ? "bg-blue-700/50 border-blue-500/50 text-white"
+                              : "bg-slate-100 border-slate-200 text-slate-800",
+                          )}
                         >
-                          <Eye className="h-3 w-3" /> Previsualizar
-                        </Button>
-                      </div>
-                    )}
+                          <div className="space-y-0.5 truncate min-w-0">
+                            <p className="font-bold text-[11px] truncate">
+                              {msg.adjunto.nombre}
+                            </p>
+                            <p
+                              className={cn(
+                                "text-[10px] font-medium",
+                                isOwnMessage
+                                  ? "text-blue-100"
+                                  : "text-slate-500",
+                              )}
+                            >
+                              {msg.adjunto.peso}
+                            </p>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className={cn(
+                              "h-8 px-2 text-[10px] font-bold gap-1 shrink-0",
+                              isOwnMessage
+                                ? "text-white hover:bg-white/20"
+                                : "text-slate-700 hover:bg-white",
+                            )}
+                          >
+                            <Eye className="h-3 w-3" /> Previsualizar
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -269,7 +323,7 @@ export const TicketChatContainer = ({
               <Input
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
-                placeholder="Escribe tu respuesta para el trabajador... (Enter para enviar)"
+                placeholder={messagePlaceholder}
                 className="flex-1 min-w-0 h-11 text-xs bg-slate-50 border-slate-200 focus:bg-white rounded-xl font-medium"
               />
 

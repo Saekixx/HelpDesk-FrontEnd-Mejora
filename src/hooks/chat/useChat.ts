@@ -56,6 +56,12 @@ export const useChat = ({ ticket, userId }: UseChatProps) => {
 
       return {
         id: msg.id || `${Date.now()}-${Math.random()}`,
+        idRemitente:
+          msg.senderId ??
+          msg.id_remitente ??
+          msg.remitente?.id_usuario ??
+          msg.remitente?.id_remitente ??
+          null,
         emisor,
         autorNombre,
         timestamp: new Date(msg.createdAt || Date.now()).toLocaleTimeString(
